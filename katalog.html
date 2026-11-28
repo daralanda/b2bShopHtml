@@ -18,28 +18,9 @@
         <div class="main-content">
             <div class="page-content">
                 <div class="container-fluid">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                        <div>
-                            <a href="kataloglar.html" class="small"><i class="bx bx-chevron-left"></i> Tüm Kataloglar</a>
-                            <h4 class="mb-0 mt-1" id="katalogAdi"></h4>
-                        </div>
-                        <div class="katalog-arac">
-                            <button type="button" class="btn btn-light" id="kOnceki" title="Önceki sayfa"><i class="bx bx-chevron-left"></i></button>
-                            <span class="sayfa-no" id="kSayfa">-</span>
-                            <button type="button" class="btn btn-light" id="kSonraki" title="Sonraki sayfa"><i class="bx bx-chevron-right"></i></button>
-                            <button type="button" class="btn btn-light" id="kTamEkran" title="Tam ekran"><i class="bx bx-fullscreen"></i></button>
-                            <a class="btn btn-light" id="kIndir" title="PDF indir" download><i class="bx bx-download"></i></a>
-                        </div>
-                    </div>
-
-                    <div class="katalog-sahne" id="katalogSahne">
-                        <div class="katalog-yukleniyor" id="kYukleniyor">
-                            <div class="spinner-border text-warning" role="status"></div>
-                            <div class="mt-2" id="kYuzde">Katalog hazırlanıyor...</div>
-                        </div>
-                        <div id="katalogKitap"></div>
-                    </div>
-                    <p class="text-muted small text-center mt-2 mb-0">Sayfa köşesinden tutup sürükleyerek ya da oklarla sayfa çevirebilirsiniz.</p>
+                    <a href="kataloglar.html" class="small"><i class="bx bx-chevron-left"></i> Tüm Kataloglar</a>
+                    <!-- Dijital katalog eklentisi (assets/js/dijital-katalog.js) bu kabı doldurur -->
+                    <div id="katalog" class="mt-1"></div>
                 </div>
             </div>
             <div id="shop-footer"></div>
@@ -48,82 +29,20 @@
 
     <script src="assets/libs/jquery/jquery.min.js"></script>
     <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
     <script src="assets/js/data.js"></script>
     <script src="assets/js/shop.js"></script>
+    <script src="assets/js/dijital-katalog.js"></script>
     <script>
-        // PDF → sayfa sayfa çevrilen dijital katalog.
-        // PDF.js her sayfayı resme çizer, StPageFlip bu resimlerden kitap oluşturur (masaüstünde çift, mobilde tek sayfa).
         var S = window.SHOP;
         var id = parseInt(new URLSearchParams(location.search).get('id')) || S.kataloglar[0].id;
         var katalog = S.kataloglar.find(function (c) { return c.id === id; }) || S.kataloglar[0];
-        document.getElementById('katalogAdi').textContent = katalog.ad;
         document.title = katalog.ad + ' — Kare El Aletleri';
-        document.getElementById('kIndir').href = katalog.pdf;
-
-        function hata(mesaj) {
-            document.getElementById('kYukleniyor').innerHTML = '<i class="bx bx-error-circle font-size-24 text-danger"></i><div class="mt-2">' + kacis(mesaj) + '</div>';
-        }
-
-        if (!window.pdfjsLib || !window.St) {
-            hata('Katalog görüntüleyici yüklenemedi. PDF\'i indirerek inceleyebilirsiniz.');
-        } else {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-            pdfjsLib.getDocument(katalog.pdf).promise.then(function (pdf) {
-                var resimler = [], oran = 1.414;
-                var hazirla = function (no) {
-                    return pdf.getPage(no).then(function (page) {
-                        var v1 = page.getViewport({ scale: 1 });
-                        if (no === 1) oran = v1.height / v1.width;
-                        // Keskin görüntü için ekran yoğunluğuna göre ~1000px genişlik
-                        var vp = page.getViewport({ scale: Math.min(2.5, 1000 / v1.width) });
-                        var cv = document.createElement('canvas');
-                        cv.width = vp.width; cv.height = vp.height;
-                        return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
-                            resimler.push(cv.toDataURL('image/jpeg', 0.85));
-                            document.getElementById('kYuzde').textContent = 'Katalog hazırlanıyor... %' + Math.round(no / pdf.numPages * 100);
-                        });
-                    });
-                };
-                var zincir = Promise.resolve();
-                for (var i = 1; i <= pdf.numPages; i++) (function (n) { zincir = zincir.then(function () { return hazirla(n); }); })(i);
-                return zincir.then(function () { kitapOlustur(resimler, oran); });
-            }).catch(function () { hata('Katalog açılamadı. PDF\'i indirerek inceleyebilirsiniz.'); });
-        }
-
-        function kitapOlustur(resimler, oran) {
-            document.getElementById('kYukleniyor').remove();
-            var genislik = 500;
-            // Kitap ekrana sığsın: yükseklik görünür alana göre sınırlanır (çift sayfa = 2 x sayfa genişliği)
-            var kap = document.getElementById('katalogKitap');
-            var ciftSayfa = window.innerWidth >= 768;
-            var uygunYukseklik = Math.max(380, window.innerHeight - 230);
-            kap.style.maxWidth = Math.round(uygunYukseklik / oran * (ciftSayfa ? 2 : 1)) + 'px';
-            var kitap = new St.PageFlip(document.getElementById('katalogKitap'), {
-                width: genislik, height: Math.round(genislik * oran),
-                size: 'stretch', minWidth: 260, maxWidth: 900, minHeight: 360, maxHeight: 1300,
-                showCover: true, usePortrait: true, mobileScrollSupport: true, maxShadowOpacity: 0.4
-            });
-            kitap.loadFromImages(resimler);
-            var yaz = function () {
-                document.getElementById('kSayfa').textContent = (kitap.getCurrentPageIndex() + 1) + ' / ' + kitap.getPageCount();
-            };
-            kitap.on('flip', yaz);
-            kitap.on('changeOrientation', yaz);
-            yaz();
-            document.getElementById('kOnceki').onclick = function () { kitap.flipPrev(); };
-            document.getElementById('kSonraki').onclick = function () { kitap.flipNext(); };
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'ArrowLeft') kitap.flipPrev();
-                if (e.key === 'ArrowRight') kitap.flipNext();
-            });
-        }
-
-        document.getElementById('kTamEkran').onclick = function () {
-            var s = document.getElementById('katalogSahne');
-            if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen();
-        };
+        // Hazır sayfa resimleri varsa onlar (hızlı), yoksa PDF doğrudan kataloğa çevrilir
+        DijitalKatalog.olustur('#katalog', {
+            baslik: katalog.ad,
+            pdf: katalog.pdf,
+            sayfalar: katalog.sayfalar || null
+        });
     </script>
 </body>
 </html>

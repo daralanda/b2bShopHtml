@@ -63,6 +63,7 @@
         var p = new URLSearchParams(location.search);
         var durum = { k: parseInt(p.get('k')) || 0, m: p.get('m') || '', q: p.get('q') || '' };
         document.getElementById('listeArama').value = durum.q;
+        if (p.get('ara')) document.getElementById('listeArama').focus();   // mobil arama ikonundan gelindi
 
         function tr(s) { return String(s || '').toLocaleLowerCase('tr'); }
         function filtreleriCiz() {

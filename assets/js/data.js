@@ -32,8 +32,11 @@ window.SHOP = {
     ],
     // Dijital kataloglar: yönetici PDF yükler, site sayfa sayfa çevrilen katalog olarak gösterir (PDF.js + StPageFlip)
     kataloglar: [
-        { id: 1, ad: 'Ürün Kataloğu 2026', aciklama: 'Tüm ürün gruplarımız', pdf: 'assets/kataloglar/urun-katalogu-2026.pdf', tarih: '28.11.2026' },
-        { id: 2, ad: 'Yağlama Ekipmanları', aciklama: 'Yağdanlık, gres pompası ve hortumlar', pdf: 'assets/kataloglar/urun-katalogu-2026.pdf', tarih: '28.11.2026' }
+        // KARE202643.pdf (136 sayfa, 132 MB) yüklemede bir kez sayfa sayfa JPG'ye çevrildi; site resimleri gösterir
+        { id: 1, ad: 'KARE Ürün Kataloğu 2026', aciklama: '136 sayfa · tüm ürün gruplarımız', tarih: '28.11.2026',
+          pdf: 'KARE202643.pdf', sayfalar: { klasor: 'assets/kataloglar/kare-2026', adet: 136, oran: 1123 / 794 } },
+        // Küçük PDF'ler doğrudan tarayıcıda (PDF.js) sayfalara çevrilebilir
+        { id: 2, ad: 'Örnek Katalog (PDF)', aciklama: 'Doğrudan PDF\'ten açılan örnek', pdf: 'assets/kataloglar/urun-katalogu-2026.pdf', tarih: '28.11.2026' }
     ],
     // Footer / kurumsal sayfalar (b2b'deki Tanımlamalar → Sayfalar ile aynı gruplar)
     sayfalar: [

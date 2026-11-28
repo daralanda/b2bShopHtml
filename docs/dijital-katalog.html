@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DijitalKatalog — Kullanım Kılavuzu</title>
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="../assets/css/icons.min.css" rel="stylesheet" />
+    <style>
+        body { background: #f8f8fb; color: #343a40; }
+        .kilavuz { max-width: 980px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+        h1 { font-size: 26px; font-weight: 700; }
+        h2 { font-size: 19px; font-weight: 600; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e9ebef; }
+        pre { background: #2a3042; color: #f1f3f7; padding: 1rem; border-radius: .5rem; font-size: 13px; overflow-x: auto; }
+        code { color: #d1403f; }
+        pre code { color: inherit; }
+        .rozet { background: #fbd754; color: #000; font-weight: 600; border-radius: .25rem; padding: .1rem .5rem; font-size: 12px; }
+        table { background: #fff; font-size: 14px; }
+        .demo { background: #fff; border-radius: .5rem; padding: 1rem; border: 1px solid #e9ebef; }
+    </style>
+</head>
+<body>
+    <div class="kilavuz">
+        <h1><i class="bx bx-book-open"></i> DijitalKatalog <span class="rozet">1.0.0</span></h1>
+        <p class="lead">PDF'i sayfa sayfa çevrilen dijital kataloğa çeviren eklenti. Dosya: <code>assets/js/dijital-katalog.js</code></p>
+        <ul>
+            <li>PDF yüklenir yüklenmez katalog olur; sayfalar yalnızca açık sayfanın çevresinde çizilir (136 sayfa / 132 MB ≈ 1 sn).</li>
+            <li>Masaüstünde çift sayfa, mobilde tek sayfa; sürükleme, oklar ve klavye ile çevrilir.</li>
+            <li>Araç çubuğu: önceki / sonraki, sayfa no, sayfaya git, tam ekran, PDF indir.</li>
+            <li>PDF.js, StPageFlip ve (ZIP için) JSZip sayfada yoksa jsDelivr'dan kendisi yüklenir. Stilini kendisi ekler.</li>
+        </ul>
+
+        <h2>Canlı örnek</h2>
+        <div class="demo"><div id="demo"></div></div>
+
+        <h2>Kurulum</h2>
+<pre><code>&lt;div id="katalog"&gt;&lt;/div&gt;
+&lt;script src="assets/js/dijital-katalog.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  DijitalKatalog.olustur('#katalog', { pdf: 'assets/kataloglar/katalog.pdf', baslik: 'Ürün Kataloğu 2026' });
+&lt;/script&gt;</code></pre>
+
+        <h2>Kaynak türleri</h2>
+        <table class="table table-bordered">
+            <thead><tr><th>Kaynak</th><th>Örnek</th><th>Ne zaman</th></tr></thead>
+            <tbody>
+                <tr><td>PDF adresi</td><td><code>pdf: 'katalog.pdf'</code></td><td>Sunucudaki PDF</td></tr>
+                <tr><td>Yüklenen dosya</td><td><code>pdf: input.files[0]</code></td><td>Yönetici PDF seçer, anında önizler</td></tr>
+                <tr><td>Hazır sayfa resimleri</td><td><code>sayfalar: { klasor, adet, oran }</code></td><td>Yayındaki büyük kataloglar (en hızlısı)</td></tr>
+            </tbody>
+        </table>
+        <p><code>sayfalar</code> verilirse <code>pdf</code> yalnızca indirme düğmesi için kullanılır. Resim adları: <code>sayfa-001.jpg</code>, <code>sayfa-002.jpg</code> …</p>
+
+        <h2>Seçenekler</h2>
+        <table class="table table-bordered">
+            <thead><tr><th>Seçenek</th><th>Varsayılan</th><th>Açıklama</th></tr></thead>
+            <tbody>
+                <tr><td><code>pdf</code></td><td>null</td><td>PDF adresi ya da File / Blob / ArrayBuffer / Uint8Array</td></tr>
+                <tr><td><code>sayfalar</code></td><td>null</td><td><code>{ klasor, adet, oran, uzanti: 'jpg', onEk: 'sayfa-', basamak: 3 }</code></td></tr>
+                <tr><td><code>baslik</code></td><td>''</td><td>Araç çubuğundaki başlık</td></tr>
+                <tr><td><code>indirilebilir</code></td><td>true</td><td><code>pdf</code> bir adresse "PDF indir" düğmesi</td></tr>
+                <tr><td><code>genislik</code></td><td>1000</td><td>PDF sayfasının resme çizilme genişliği (px)</td></tr>
+                <tr><td><code>kalite</code></td><td>0.85</td><td>JPEG kalitesi (0–1)</td></tr>
+                <tr><td><code>onYukleme</code></td><td>4</td><td>Açık sayfanın ötesinde önceden hazırlanan sayfa sayısı</td></tr>
+                <tr><td><code>kapak</code></td><td>true</td><td>İlk sayfa tek başına (kapak)</td></tr>
+                <tr><td><code>ekranaSigdir</code></td><td>true</td><td>Kitap yüksekliği görünür alana göre sınırlanır</td></tr>
+                <tr><td><code>ustBosluk</code></td><td>230</td><td><code>ekranaSigdir</code> için başlık / menü payı (px)</td></tr>
+                <tr><td><code>olaylar</code></td><td>{}</td><td><code>hazir(katalog)</code>, <code>sayfa(no, toplam)</code>, <code>hata(mesaj)</code></td></tr>
+            </tbody>
+        </table>
+
+        <h2>İşlemler</h2>
+<pre><code>var k = DijitalKatalog.olustur('#katalog', { pdf: dosya });
+k.sonraki();          // sonraki sayfa
+k.onceki();           // önceki sayfa
+k.sayfayaGit(25);     // 25. sayfa
+k.tamEkran();         // tam ekran aç / kapat
+k.resimleriIndir('kare-2026', function (no, toplam) { /* ilerleme */ });  // tüm sayfalar JPG → ZIP
+k.yokEt();            // kaldır (başka PDF açmadan önce)</code></pre>
+        <p><code>resimleriIndir</code> ZIP içinde <code>sayfalar/sayfa-001.jpg …</code> ve <code>katalog.json</code> (adet, oran) üretir. Bu klasör sunucuya konup <code>sayfalar</code> seçeneğiyle gösterilir.</p>
+
+        <h2>Önerilen akış</h2>
+        <ol>
+            <li>Yönetici b2b panelinde PDF yükler → eklenti anında önizler.</li>
+            <li>Sunucu PDF'i bir kez sayfa resimlerine çevirir (ya da eklentinin ZIP'i yüklenir) ve <code>sayfalar</code> bilgisini kaydeder.</li>
+            <li>Vitrin sitesi <code>sayfalar</code> ile gösterir; PDF yalnızca indirme için kalır.</li>
+        </ol>
+    </div>
+
+    <script src="../assets/js/dijital-katalog.js"></script>
+    <script>
+        DijitalKatalog.olustur('#demo', { pdf: '../assets/kataloglar/urun-katalogu-2026.pdf', baslik: 'Örnek Katalog', ustBosluk: 320 });
+    </script>
+</body>
+</html>

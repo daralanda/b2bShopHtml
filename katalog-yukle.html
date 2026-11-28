@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF'ten Dijital Katalog — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/css/b2b.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+    <style>
+        .pdf-birak { border: 2px dashed #ced4da; border-radius: .5rem; background: #fff; padding: 2.5rem 1rem; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+            .pdf-birak:hover, .pdf-birak.uzerinde { border-color: #fbd754; background: rgba(251, 215, 84, .08); }
+            .pdf-birak i { font-size: 48px; color: #d1403f; }
+    </style>
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="katalog">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <a href="kataloglar.html" class="small"><i class="bx bx-chevron-left"></i> Tüm Kataloglar</a>
+                    <h4 class="mt-1 mb-3">PDF'ten Dijital Katalog</h4>
+
+                    <!-- 1) PDF seç / sürükle bırak: seçilir seçilmez katalog olur -->
+                    <label class="pdf-birak d-block" id="pdfBirak" for="pdfDosya">
+                        <i class="bx bxs-file-pdf"></i>
+                        <div class="fw-semibold mt-2">PDF dosyasını buraya sürükleyin ya da tıklayıp seçin</div>
+                        <div class="text-muted small">Dosya bilgisayarınızdan çıkmaz; katalog tarayıcıda oluşturulur.</div>
+                        <input type="file" id="pdfDosya" accept="application/pdf,.pdf" hidden>
+                    </label>
+
+                    <!-- 2) Oluşan katalog ve yayın için sayfa resimleri -->
+                    <div id="sonuc" class="d-none mt-3">
+                        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <b id="dosyaBilgi"></b><br>
+                                <span class="small">Siteye koymak için sayfaları resim olarak indirin (ZIP). Büyük kataloglar resimlerle çok daha hızlı açılır.</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-light" onclick="document.getElementById('pdfDosya').click()"><i class="bx bx-refresh"></i> Başka PDF</button>
+                                <button type="button" class="btn btn-dark" id="zipIndir"><i class="bx bx-download"></i> Sayfaları İndir (ZIP)</button>
+                            </div>
+                        </div>
+                        <div id="katalog"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/libs/jszip/jszip.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script src="assets/js/dijital-katalog.js"></script>
+    <script>
+        var aktif = null, dosyaAdi = 'katalog';
+        var girdi = document.getElementById('pdfDosya'), birak = document.getElementById('pdfBirak');
+
+        function pdfAc(dosya) {
+            if (!dosya) return;
+            if (!/\.pdf$/i.test(dosya.name) && dosya.type !== 'application/pdf') { alert('Lütfen bir PDF dosyası seçin.'); return; }
+            if (aktif) aktif.yokEt();
+            dosyaAdi = dosya.name.replace(/\.pdf$/i, '');
+            document.getElementById('dosyaBilgi').textContent = dosya.name + ' · ' + (dosya.size / 1048576).toFixed(1) + ' MB';
+            document.getElementById('sonuc').classList.remove('d-none');
+            birak.classList.add('d-none');
+            // Eklenti: PDF yüklenir yüklenmez dijital kataloğa çevrilir
+            aktif = DijitalKatalog.olustur('#katalog', { pdf: dosya, baslik: dosyaAdi, ustBosluk: 300 });
+        }
+
+        girdi.addEventListener('change', function () { pdfAc(this.files[0]); this.value = ''; });
+        ['dragenter', 'dragover'].forEach(function (o) { birak.addEventListener(o, function (e) { e.preventDefault(); birak.classList.add('uzerinde'); }); });
+        ['dragleave', 'drop'].forEach(function (o) { birak.addEventListener(o, function (e) { e.preventDefault(); birak.classList.remove('uzerinde'); }); });
+        birak.addEventListener('drop', function (e) { pdfAc(e.dataTransfer.files[0]); });
+
+        document.getElementById('zipIndir').addEventListener('click', function () {
+            if (!aktif) return;
+            var btn = this, eski = btn.innerHTML;
+            btn.disabled = true;
+            aktif.resimleriIndir(dosyaAdi, function (no, toplam) {
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> %' + Math.round(no / toplam * 100);
+            }).catch(function () { alert('Sayfalar indirilemedi.'); })
+              .finally(function () { btn.disabled = false; btn.innerHTML = eski; });
+        });
+    </script>
+</body>
+</html>

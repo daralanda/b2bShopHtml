@@ -15,6 +15,10 @@ aynı renkler ve aynı header / menü / footer yapısı. **Fiyat ve barkod göst
 | `kataloglar.html` | Dijital katalog listesi (kapak = PDF'in ilk sayfası) |
 | `katalog.html` | PDF → sayfa çevrilen dijital katalog (`?id=`); PDF.js + StPageFlip, tam ekran ve PDF indirme |
 
+| `katalog-yukle.html` | PDF seç / sürükle → anında dijital katalog + sayfaları ZIP olarak indir |
+
+**DijitalKatalog eklentisi** (`assets/js/dijital-katalog.js`): kılavuz `docs/dijital-katalog.md` ve `docs/dijital-katalog.html`.
+
 Dijital katalog: yönetici PDF yükler (uygulamada b2b panelinden), site PDF'i sayfa sayfa resme çevirip kitap gibi
 çevrilen katalog olarak gösterir. Örnek PDF: `assets/kataloglar/urun-katalogu-2026.pdf`.
 

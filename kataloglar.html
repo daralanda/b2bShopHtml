@@ -18,7 +18,7 @@
         <div class="main-content">
             <div class="page-content">
                 <div class="container-fluid">
-                    <h4 class="shop-baslik mt-0">Dijital Kataloglar</h4>
+                    <h4 class="shop-baslik mt-0">Dijital Kataloglar <a href="katalog-yukle.html" class="tumunu-gor"><i class="bx bx-upload"></i> PDF'ten katalog oluştur</a></h4>
                     <div class="row g-3" id="katalogListesi"></div>
                 </div>
             </div>
@@ -35,7 +35,9 @@
         var S = window.SHOP;
         document.getElementById('katalogListesi').innerHTML = S.kataloglar.map(function (c) {
             return '<div class="col-6 col-md-4 col-xl-3"><a class="katalog-kart" href="katalog.html?id=' + c.id + '">' +
-                '<span class="kapak"><canvas data-pdf="' + kacis(c.pdf) + '"></canvas><span class="ac"><i class="bx bx-book-open"></i> Kataloğu Aç</span></span>' +
+                '<span class="kapak">' + (c.sayfalar
+                    ? '<img src="' + kacis(c.sayfalar.klasor) + '/sayfa-001.jpg" alt="' + kacis(c.ad) + ' kapak" loading="lazy">'
+                    : '<canvas data-pdf="' + kacis(c.pdf) + '"></canvas>') + '<span class="ac"><i class="bx bx-book-open"></i> Kataloğu Aç</span></span>' +
                 '<span class="bilgi"><b>' + kacis(c.ad) + '</b><small>' + kacis(c.aciklama) + '</small><small class="text-muted">' + kacis(c.tarih) + '</small></span></a></div>';
         }).join('');
 

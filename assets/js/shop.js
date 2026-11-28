@@ -9,7 +9,7 @@
 
     var header =
         '<header id="page-topbar"><div class="navbar-header">' +
-        '  <div class="d-flex align-items-center flex-grow-1">' +
+        '  <div class="d-flex align-items-center justify-content-start flex-grow-1" style="min-width:0">' +
         // Logo: b2b _Layout ile birebir aynı (koyu üst barda logo-light, 35px)
         '    <div class="navbar-brand-box">' +
         '      <a href="index.html" class="logo logo-dark"><span class="logo-sm"><img src="assets/images/logo.png" alt="" height="22"></span>' +
@@ -22,6 +22,7 @@
         '      <button class="btn" type="submit" aria-label="Ara"><i class="bx bx-search-alt-2 font-size-18"></i></button></div></form>' +
         '  </div>' +
         '  <div class="d-flex align-items-center gap-2 pe-3">' +
+        '    <a href="urunler.html?ara=1" class="shop-mobil-ara d-md-none" aria-label="Ürün ara"><i class="bx bx-search-alt-2"></i></a>' +
         '    <a href="' + k(S.firma.b2bAdres) + '/register" class="shop-kayit-btn" target="_blank" rel="noopener"><i class="bx bx-user-plus me-1"></i><span>Kayıt Ol</span></a>' +
         '    <a href="' + k(S.firma.b2bAdres) + '/login" class="shop-b2b-btn" target="_blank" rel="noopener"><i class="bx bx-log-in-circle me-1"></i><span>Bayi Girişi</span></a>' +
         '    <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content" aria-label="Menü"><i class="fa fa-fw fa-bars"></i></button>' +
