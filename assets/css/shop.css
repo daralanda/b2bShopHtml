@@ -216,3 +216,17 @@ body[data-layout=horizontal] .page-content { padding-bottom: 1.5rem; }
     .filtre-ac-kapa i { font-size: 16px; vertical-align: middle; }
     .filtre-ac-kapa.active { background: var(--shop-sari); border-color: var(--shop-sari); color: #000; }
 @media (max-width: 575.98px) { .filtre-ac-kapa span { display: none; } }
+
+/* ---- Hızlı önizleme ---- */
+.btn-detay { background: var(--shop-sari); border-color: var(--shop-sari); color: #000; font-weight: 600; }
+    .btn-detay:hover, .btn-detay:focus { background: var(--shop-sari-koyu); border-color: var(--shop-sari-koyu); color: #000; }
+.urun-kart .onizle-ikon { position: absolute; top: .5rem; right: .5rem; z-index: 2; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fff; color: #343a40; box-shadow: 0 2px 6px rgba(0,0,0,.15); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; }
+.urun-kart:hover .onizle-ikon, .urun-kart .onizle-ikon:focus-visible { opacity: 1; transform: none; }
+    .urun-kart .onizle-ikon:hover { background: var(--shop-sari); }
+@media (hover: none) { .urun-kart .onizle-ikon { opacity: 1; transform: none; } }
+.urun-kart .govde .btn-light i { vertical-align: middle; }
+.onizle-modal .detay-ana-gorsel { max-height: 420px; }
+.onizle-modal .modal-title { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 1rem; }
+
+/* Temadaki (app.min.css) .text-muted kırmızı; vitrinde açıklama ve yardımcı metinler gri olsun */
+.text-muted { color: #74788d !important; }

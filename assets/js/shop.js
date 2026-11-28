@@ -100,9 +100,110 @@ function UrunKarti(u) {
     var kat = (window.SHOP.kategoriler.find(function (c) { return c.id === u.kategori; }) || {}).ad || '';
     return '<div class="urun-kart position-relative">' +
         (u.yeni ? '<span class="badge bg-danger etiket-yeni">Yeni</span>' : '') +
+        '<button type="button" class="onizle-ikon" data-onizle="' + u.id + '" title="Hızlı önizleme" aria-label="Hızlı önizleme"><i class="bx bx-show"></i></button>' +
         '<a class="gorsel" href="urun-detay.html?id=' + u.id + '"><img src="assets/images/product/' + kacis(u.gorsel) + '" alt="' + kacis(u.ad) + '" loading="lazy"></a>' +
         '<div class="govde"><span class="marka">' + kacis(u.marka) + ' · ' + kacis(kat) + '</span>' +
         '<a class="ad" href="urun-detay.html?id=' + u.id + '">' + kacis(u.ad) + '</a>' +
         '<span class="kod">Ürün Kodu: ' + kacis(u.kod) + '</span>' +
-        '<a href="urun-detay.html?id=' + u.id + '" class="btn btn-sm btn-detay mt-2">İncele</a></div></div>';
+        '<div class="d-flex gap-2 mt-2"><button type="button" class="btn btn-sm btn-light flex-fill" data-onizle="' + u.id + '"><i class="bx bx-show"></i> Önizle</button>' +
+        '<a href="urun-detay.html?id=' + u.id + '" class="btn btn-sm btn-detay flex-fill">İncele</a></div></div></div>';
 }
+
+// ---- Hızlı önizleme: ürün modalda açılır (fiyat ve barkod yok) ----
+// [data-onizle="ürünId"] olan her öğe (kart, tablo satırı, benzer ürünler) modalı açar.
+(function () {
+    var modal = null, bsModal = null;
+    function modalKur() {
+        if (modal) return;
+        modal = document.createElement('div');
+        modal.className = 'modal fade onizle-modal';
+        modal.id = 'onizleModal';
+        modal.tabIndex = -1;
+        modal.setAttribute('aria-labelledby', 'onizleBaslik');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.innerHTML =
+            '<div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">' +
+            '<div class="modal-header"><h5 class="modal-title" id="onizleBaslik">Ürün Önizleme</h5>' +
+            '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button></div>' +
+            '<div class="modal-body"><div class="row g-4" id="onizleIcerik"></div></div>' +
+            '<div class="modal-footer justify-content-between">' +
+            '<div class="d-flex gap-2"><button type="button" class="btn btn-light" data-onizle-yon="-1" title="Önceki ürün"><i class="bx bx-chevron-left"></i></button>' +
+            '<button type="button" class="btn btn-light" data-onizle-yon="1" title="Sonraki ürün"><i class="bx bx-chevron-right"></i></button></div>' +
+            '<a class="btn btn-detay px-4" id="onizleDetay" href="#">Ürün Sayfasına Git</a></div>' +
+            '</div></div>';
+        document.body.appendChild(modal);
+        bsModal = new bootstrap.Modal(modal);
+        modal.addEventListener('click', function (e) {
+            var k = e.target.closest('.detay-kucuk img');
+            if (k) {
+                modal.querySelectorAll('.detay-kucuk img').forEach(function (x) { x.classList.remove('secili'); });
+                k.classList.add('secili');
+                modal.querySelector('.detay-ana-gorsel img').src = k.src;
+            }
+            var y = e.target.closest('[data-onizle-yon]');
+            if (y) komsu(+y.getAttribute('data-onizle-yon'));
+        });
+        modal.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight') komsu(1);
+            if (e.key === 'ArrowLeft') komsu(-1);
+        });
+    }
+
+    var siradakiler = [], aktifId = 0;
+    // Önizleme oklarıyla sayfada görünen ürünler arasında gezinilir
+    function komsu(yon) {
+        var i = siradakiler.indexOf(aktifId);
+        if (i < 0 || !siradakiler.length) return;
+        ac(siradakiler[(i + yon + siradakiler.length) % siradakiler.length]);
+    }
+
+    function ac(id) {
+        var S = window.SHOP;
+        var u = S.urunler.find(function (x) { return x.id === id; });
+        if (!u) return;
+        modalKur();
+        aktifId = id;
+        var kat = S.kategoriler.find(function (c) { return c.id === u.kategori; }) || {};
+        // Taslakta örnek görseller; uygulamada ProductImages tablosundaki görseller
+        var gorseller = [u.gorsel, 'img-' + ((u.id % 8) + 1) + '.png', 'img-' + (((u.id + 3) % 8) + 1) + '.png'];
+        var url = 'urun-detay.html?id=' + u.id;
+        modal.querySelector('#onizleBaslik').textContent = u.ad;
+        modal.querySelector('#onizleDetay').href = url;
+        modal.querySelector('#onizleIcerik').innerHTML =
+            '<div class="col-md-5">' +
+            '  <div class="detay-ana-gorsel"><img src="assets/images/product/' + kacis(gorseller[0]) + '" alt="' + kacis(u.ad) + '"></div>' +
+            '  <div class="detay-kucuk">' + gorseller.map(function (g, i) { return '<img src="assets/images/product/' + kacis(g) + '" alt="" class="' + (i ? '' : 'secili') + '">'; }).join('') + '</div>' +
+            '</div>' +
+            '<div class="col-md-7">' +
+            '  <span class="text-muted text-uppercase small">' + kacis(u.marka) + '</span>' +
+            (u.yeni ? ' <span class="badge bg-danger ms-1">Yeni</span>' : '') +
+            '  <h4 class="mt-1 mb-3">' + kacis(u.ad) + '</h4>' +
+            '  <table class="detay-bilgi mb-3"><tbody>' +
+            '    <tr><td>Ürün Kodu</td><td><b>' + kacis(u.kod) + '</b></td></tr>' +
+            '    <tr><td>Marka</td><td><a href="urunler.html?m=' + encodeURIComponent(u.marka) + '">' + kacis(u.marka) + '</a></td></tr>' +
+            '    <tr><td>Kategori</td><td><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></td></tr>' +
+            '    <tr><td>Satış Birimleri</td><td>Adet, Koli (1 Koli = 12 Adet)</td></tr>' +
+            '  </tbody></table>' +
+            '  <div class="bilgi-kutu mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">' +
+            '    <div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b></div>' +
+            '    <div class="d-flex gap-2"><a href="iletisim.html" class="btn btn-sm btn-outline-dark">Bilgi Al</a>' +
+            '    <a href="' + kacis(S.firma.b2bAdres) + '/login" target="_blank" rel="noopener" class="btn btn-sm btn-detay">Bayi Girişi</a></div>' +
+            '  </div>' +
+            '  <h6>Ürün Açıklaması</h6>' +
+            '  <p class="text-muted mb-0">Dayanıklı malzemeden üretilmiş, profesyonel kullanıma uygun ürün. Ürün açıklaması b2b panelindeki ürün tanımından gelir.</p>' +
+            '</div>';
+        bsModal.show();
+    }
+    window.UrunOnizle = ac;
+
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-onizle]');
+        if (!b) return;
+        e.preventDefault();
+        // Sayfadaki sıra (tekrarlar ve owl kopyaları çıkarılarak) oklarla gezinmek için
+        var gorulen = {};
+        siradakiler = Array.prototype.map.call(document.querySelectorAll('[data-onizle]'), function (x) { return +x.getAttribute('data-onizle'); })
+            .filter(function (id) { if (gorulen[id]) return false; gorulen[id] = 1; return true; });
+        ac(+b.getAttribute('data-onizle'));
+    });
+})();

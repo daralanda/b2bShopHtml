@@ -46,6 +46,7 @@
                                 <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center justify-content-between">
                                     <div class="d-flex align-items-center gap-2">
                                         <button type="button" class="btn btn-sm btn-light filtre-ac-kapa" id="filtreAcKapa" aria-controls="filtreSutun" aria-expanded="true" title="Filtreleri gizle / göster"><i class="bx bx-filter-alt"></i> <span>Filtreleri Gizle</span></button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger d-none" id="filtreTemizle" title="Tüm filtreleri temizle"><i class="bx bx-x"></i> <span>Filtreyi Temizle</span></button>
                                         <span class="text-muted" id="sonucBilgi"></span>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 align-items-center liste-arac">
@@ -107,6 +108,8 @@
             document.getElementById('markaFiltre').innerHTML = mrk;
         }
         function listele() {
+            // Kategori, marka ya da arama uygulanmışsa "Filtreyi Temizle" görünür
+            document.getElementById('filtreTemizle').classList.toggle('d-none', !(durum.k || durum.m || durum.q));
             var q = tr(durum.q);
             var liste = S.urunler.filter(function (u) {
                 return (!durum.k || u.kategori === durum.k) && (!durum.m || u.marka === durum.m) &&
@@ -129,7 +132,7 @@
                         return '<tr><td><a href="' + url + '"><img src="assets/images/product/' + kacis(u.gorsel) + '" alt="" loading="lazy"></a></td>' +
                             '<td data-etiket="Ürün"><a href="' + url + '" class="fw-semibold text-dark">' + kacis(u.ad) + '</a>' + (u.yeni ? ' <span class="badge bg-danger">Yeni</span>' : '') + '</td>' +
                             '<td data-etiket="Kod">' + kacis(u.kod) + '</td><td data-etiket="Marka">' + kacis(u.marka) + '</td><td data-etiket="Kategori">' + kacis(kat) + '</td>' +
-                            '<td class="text-end"><a href="' + url + '" class="btn btn-sm btn-detay">İncele</a></td></tr>';
+                            '<td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-light me-1" data-onizle="' + u.id + '"><i class="bx bx-show"></i> Önizle</button><a href="' + url + '" class="btn btn-sm btn-detay">İncele</a></td></tr>';
                     }).join('') + '</tbody></table></div>';
             } else {
                 kap.className = 'urun-izgara';
@@ -146,6 +149,14 @@
         $(document).on('click', '#markaFiltre a', function () { durum.m = this.dataset.m; filtreleriCiz(); listele(); });
         $('#listeArama').on('input', function () { durum.q = this.value.trim(); listele(); });
         $('#siralama').on('change', listele);
+        $('#filtreTemizle').on('click', function () {
+            durum = { k: 0, m: '', q: '' };
+            document.getElementById('listeArama').value = '';
+            var ust = document.querySelector('.shop-arama input');
+            if (ust) ust.value = '';
+            filtreleriCiz();
+            listele();
+        });
 
         // Görünüm tercihi (ızgara/tablo, satırdaki ürün sayısı) tarayıcıda hatırlanır
         function gorunumDugmeleri() {
