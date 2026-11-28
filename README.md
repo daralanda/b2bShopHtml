@@ -1,0 +1,25 @@
+# b2bShopHtml
+
+Kare El Aletleri kurumsal vitrin sitesinin HTML taslağı. b2b paneliyle aynı tema (Skote / Bootstrap 5),
+aynı renkler ve aynı header / menü / footer yapısı. **Fiyat ve barkod gösterilmez**; ürünler yalnızca vitrin amaçlıdır.
+
+## Sayfalar
+| Dosya | İçerik |
+|---|---|
+| `index.html` | Slider, kategoriler, yeni ürünler, markalar, bayi girişi bandı |
+| `urunler.html` | Kategori / marka filtresi, arama, sıralama, ürün kartları (`?k=`, `?m=`, `?q=`) |
+| `urun-detay.html` | Görsel galerisi, ürün kodu, marka, kategori, açıklama, "Bilgi Al / Bayi Girişi" (`?id=`) |
+| `sayfa.html` | Kurumsal ve sözleşme sayfaları (`?s=hakkimizda` ...) |
+| `iletisim.html` | İletişim bilgileri ve form |
+| `markalar.html` | Marka listesi |
+
+## Yapı
+- `assets/css/shop.css` — vitrine özel stiller (tema dosyaları b2b'den kopyalandı)
+- `assets/js/data.js` — örnek veri; uygulamada b2b veritabanından gelecek
+- `assets/js/shop.js` — ortak header / menü / footer ve ürün kartı (uygulamada `_Layout.cshtml`)
+
+Sayfalar doğrudan tarayıcıda (`index.html` çift tıklama) açılabilir; sunucu gerekmez.
+
+## Sonraki adım (planlanan)
+ASP.NET Core projesi olarak b2b çözümüne eklenir, `B2b.Dal` / `B2b.Infrastructure` katmanlarını ve aynı veritabanını
+**salt okunur** kullanır. Ürün, kategori, marka, slider ve içerik sayfaları b2b panelinden yönetilir.

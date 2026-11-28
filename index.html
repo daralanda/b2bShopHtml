@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kare El Aletleri</title>
+    <meta name="description" content="Kare El Aletleri — hırdavat, el aletleri ve yağlama ekipmanları ürün kataloğu." />
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/libs/owl.carousel/assets/owl.carousel.min.css" rel="stylesheet" />
+    <link href="assets/libs/owl.carousel/assets/owl.theme.default.min.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="anasayfa">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+
+                    <!-- Slider (b2b'deki Slider tanımlarından gelecek) -->
+                    <div id="anaSlider" class="owl-carousel owl-theme shop-slider">
+                        <div class="item"><div class="shop-slide"><div>
+                            <h2>Profesyonel El Aletleri</h2>
+                            <p>Sahada güvenle kullanabileceğiniz yüzlerce ürün tek katalogda.</p>
+                            <a href="urunler.html" class="btn">Ürünleri İncele</a></div><i class="bx bx-wrench arka"></i></div></div>
+                        <div class="item"><div class="shop-slide"><div>
+                            <h2>Yağlama Ekipmanları</h2>
+                            <p>Yağdanlık, gres pompası ve hortumlarda geniş ürün yelpazesi.</p>
+                            <a href="urunler.html?k=5" class="btn">Kategoriye Git</a></div><i class="bx bx-droplet arka"></i></div></div>
+                        <div class="item"><div class="shop-slide"><div>
+                            <h2>Bayimiz Olun</h2>
+                            <p>Bayilerimiz güncel fiyat ve stok bilgisine B2B portalımızdan ulaşır.</p>
+                            <a href="iletisim.html" class="btn">Bize Ulaşın</a></div><i class="bx bx-store arka"></i></div></div>
+                    </div>
+
+                    <h4 class="shop-baslik">Kategoriler <a href="urunler.html" class="tumunu-gor">Tümünü gör <i class="bx bx-chevron-right align-middle"></i></a></h4>
+                    <div class="row g-3" id="kategoriler"></div>
+
+                    <h4 class="shop-baslik">Yeni Ürünler <a href="urunler.html" class="tumunu-gor">Tümünü gör <i class="bx bx-chevron-right align-middle"></i></a></h4>
+                    <div id="yeniUrunler" class="owl-carousel owl-theme"></div>
+
+                    <h4 class="shop-baslik">Markalarımız <a href="markalar.html" class="tumunu-gor">Tümünü gör <i class="bx bx-chevron-right align-middle"></i></a></h4>
+                    <div id="markaSlider" class="owl-carousel owl-theme"></div>
+
+                    <div class="bayi-band mt-4">
+                        <div>
+                            <h4>Fiyat ve stok bilgisi için bayi girişi yapın</h4>
+                            <p class="mb-0 opacity-75">Bayi değil misiniz? Başvuru için bizimle iletişime geçin.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="iletisim.html" class="btn btn-outline-light">İletişim</a>
+                            <a href="https://b2b.kareelaletleri.com" class="btn" target="_blank" rel="noopener">Bayi Girişi</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/libs/owl.carousel/owl.carousel.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var S = window.SHOP;
+        document.getElementById('kategoriler').innerHTML = S.kategoriler.map(function (c) {
+            var adet = S.urunler.filter(function (u) { return u.kategori === c.id; }).length;
+            return '<div class="col-6 col-md-4 col-xl-2"><a class="kategori-kart" href="urunler.html?k=' + c.id + '">' +
+                '<span class="ikon"><i class="' + c.ikon + '"></i></span><span><b>' + kacis(c.ad) + '</b><small>' + adet + ' ürün</small></span></a></div>';
+        }).join('');
+        document.getElementById('yeniUrunler').innerHTML = S.urunler.filter(function (u) { return u.yeni; })
+            .concat(S.urunler.filter(function (u) { return !u.yeni; })).slice(0, 10)
+            .map(function (u) { return '<div class="item p-1">' + UrunKarti(u) + '</div>'; }).join('');
+        document.getElementById('markaSlider').innerHTML = S.markalar.map(function (m) {
+            return '<div class="item p-1"><a class="marka-kutu" href="urunler.html?m=' + encodeURIComponent(m) + '">' + kacis(m) + '</a></div>';
+        }).join('');
+
+        $('#anaSlider').owlCarousel({ items: 1, loop: true, autoplay: true, autoplayTimeout: 5000, dots: true });
+        $('#yeniUrunler').owlCarousel({ margin: 8, dots: false, nav: true, navText: ['<i class="bx bx-chevron-left"></i>', '<i class="bx bx-chevron-right"></i>'],
+            responsive: { 0: { items: 2 }, 576: { items: 3 }, 992: { items: 4 }, 1400: { items: 6 } } });
+        $('#markaSlider').owlCarousel({ margin: 8, dots: false, loop: true, autoplay: true,
+            responsive: { 0: { items: 3 }, 768: { items: 5 }, 1200: { items: 8 } } });
+    </script>
+</body>
+</html>

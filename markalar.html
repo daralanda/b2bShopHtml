@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markalar — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="markalar">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <h4 class="shop-baslik mt-0">Markalarımız</h4>
+                    <div class="row g-3" id="markaListesi"></div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var S = window.SHOP;
+        // Uygulamada b2b'deki marka logoları ve sıra numarası (Queno) kullanılır
+        document.getElementById('markaListesi').innerHTML = S.markalar.map(function (m) {
+            var n = S.urunler.filter(function (u) { return u.marka === m; }).length;
+            return '<div class="col-6 col-md-4 col-xl-2"><a class="marka-kutu flex-column" href="urunler.html?m=' + encodeURIComponent(m) + '">' +
+                kacis(m) + '<small class="text-muted fw-normal mt-1">' + n + ' ürün</small></a></div>';
+        }).join('');
+    </script>
+</body>
+</html>

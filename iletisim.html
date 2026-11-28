@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>İletişim — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="iletisim">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title mb-4">İletişim Bilgileri</h4>
+                                    <div class="d-flex gap-3 mb-3"><i class="bx bx-map font-size-24 text-warning"></i><div><b>Adres</b><div class="text-muted" id="iAdres"></div></div></div>
+                                    <div class="d-flex gap-3 mb-3"><i class="bx bx-phone font-size-24 text-warning"></i><div><b>Telefon</b><div class="text-muted" id="iTelefon"></div></div></div>
+                                    <div class="d-flex gap-3 mb-3"><i class="bx bx-envelope font-size-24 text-warning"></i><div><b>E-posta</b><div class="text-muted" id="iEposta"></div></div></div>
+                                    <div class="d-flex gap-3"><i class="bx bx-time-five font-size-24 text-warning"></i><div><b>Çalışma Saatleri</b><div class="text-muted">Hafta içi 08:30 – 18:00, Cumartesi 08:30 – 13:00</div></div></div>
+                                    <div class="ratio ratio-16x9 mt-4 rounded overflow-hidden bg-light d-flex align-items-center justify-content-center">
+                                        <div class="d-flex align-items-center justify-content-center text-muted"><i class="bx bx-map-alt me-2 font-size-20"></i>Harita (Google Maps) burada olacak</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title mb-1">Bize Yazın</h4>
+                                    <p class="text-muted mb-4">Bayilik başvurusu, ürün bilgisi veya diğer talepleriniz için formu doldurun.</p>
+                                    <form id="iletisimFormu" novalidate>
+                                        <div class="row g-3">
+                                            <div class="col-md-6"><label class="form-label" for="fAd">Ad Soyad *</label><input id="fAd" class="form-control" required></div>
+                                            <div class="col-md-6"><label class="form-label" for="fFirma">Firma Adı</label><input id="fFirma" class="form-control"></div>
+                                            <div class="col-md-6"><label class="form-label" for="fEposta">E-posta *</label><input id="fEposta" type="email" class="form-control" required></div>
+                                            <div class="col-md-6"><label class="form-label" for="fTelefon">Telefon</label><input id="fTelefon" type="tel" class="form-control"></div>
+                                            <div class="col-12"><label class="form-label" for="fKonu">Konu</label>
+                                                <select id="fKonu" class="form-select"><option>Bayilik başvurusu</option><option>Ürün bilgisi</option><option>Diğer</option></select></div>
+                                            <div class="col-12"><label class="form-label" for="fMesaj">Mesajınız *</label><textarea id="fMesaj" rows="5" class="form-control" required></textarea></div>
+                                            <div class="col-12 form-check ms-1"><input class="form-check-input" type="checkbox" id="fKvkk" required>
+                                                <label class="form-check-label small" for="fKvkk"><a href="sayfa.html?s=kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</label></div>
+                                            <div class="col-12"><button type="submit" class="btn px-4" style="background:#fbd754;font-weight:600">Gönder</button></div>
+                                        </div>
+                                    </form>
+                                    <div class="alert alert-success mt-3 d-none" id="formSonuc">Taslak: form gönderimi uygulamada e-posta ile yöneticilere iletilecek.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var F = window.SHOP.firma;
+        document.getElementById('iAdres').textContent = F.adres;
+        document.getElementById('iTelefon').textContent = F.telefon;
+        document.getElementById('iEposta').textContent = F.eposta;
+        document.getElementById('iletisimFormu').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!this.checkValidity()) { this.classList.add('was-validated'); return; }
+            document.getElementById('formSonuc').classList.remove('d-none');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ürünler — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="urunler">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- Filtreler -->
+                        <div class="col-lg-3">
+                            <div class="card filtre-kart">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Kategoriler</h5>
+                                    <div class="list-group" id="kategoriFiltre"></div>
+                                    <h5 class="card-title mt-4 mb-3">Markalar</h5>
+                                    <div class="list-group" id="markaFiltre"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Liste -->
+                        <div class="col-lg-9">
+                            <div class="card">
+                                <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                                    <div class="text-muted" id="sonucBilgi"></div>
+                                    <div class="d-flex gap-2">
+                                        <input type="search" id="listeArama" class="form-control form-control-sm" placeholder="Listede ara..." style="min-width:220px">
+                                        <select id="siralama" class="form-select form-select-sm" style="width:auto">
+                                            <option value="yeni">En yeni</option>
+                                            <option value="ad">Ada göre (A-Z)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-3" id="urunListesi"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var S = window.SHOP;
+        var p = new URLSearchParams(location.search);
+        var durum = { k: parseInt(p.get('k')) || 0, m: p.get('m') || '', q: p.get('q') || '' };
+        document.getElementById('listeArama').value = durum.q;
+
+        function tr(s) { return String(s || '').toLocaleLowerCase('tr'); }
+        function filtreleriCiz() {
+            var kat = '<a class="list-group-item' + (!durum.k ? ' active' : '') + '" data-k="0">Tüm Kategoriler <span>' + S.urunler.length + '</span></a>';
+            S.kategoriler.forEach(function (c) {
+                var n = S.urunler.filter(function (u) { return u.kategori === c.id; }).length;
+                kat += '<a class="list-group-item' + (durum.k === c.id ? ' active' : '') + '" data-k="' + c.id + '">' + kacis(c.ad) + ' <span>' + n + '</span></a>';
+            });
+            document.getElementById('kategoriFiltre').innerHTML = kat;
+            var mrk = '<a class="list-group-item' + (!durum.m ? ' active' : '') + '" data-m="">Tüm Markalar</a>';
+            S.markalar.forEach(function (m) {
+                mrk += '<a class="list-group-item' + (durum.m === m ? ' active' : '') + '" data-m="' + kacis(m) + '">' + kacis(m) + '</a>';
+            });
+            document.getElementById('markaFiltre').innerHTML = mrk;
+        }
+        function listele() {
+            var q = tr(durum.q);
+            var liste = S.urunler.filter(function (u) {
+                return (!durum.k || u.kategori === durum.k) && (!durum.m || u.marka === durum.m) &&
+                    (!q || tr(u.ad + ' ' + u.kod + ' ' + u.marka).indexOf(q) >= 0);
+            });
+            if (document.getElementById('siralama').value === 'ad') liste.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+            else liste.sort(function (a, b) { return b.id - a.id; });
+            document.getElementById('sonucBilgi').textContent = liste.length + ' ürün listeleniyor';
+            document.getElementById('urunListesi').innerHTML = liste.length
+                ? liste.map(function (u) { return '<div class="col-6 col-md-4 col-xl-3">' + UrunKarti(u) + '</div>'; }).join('')
+                : '<div class="col-12"><div class="card"><div class="card-body text-center text-muted py-5">Aramanıza uygun ürün bulunamadı.</div></div></div>';
+            var yeni = new URLSearchParams();
+            if (durum.k) yeni.set('k', durum.k);
+            if (durum.m) yeni.set('m', durum.m);
+            if (durum.q) yeni.set('q', durum.q);
+            history.replaceState(null, '', location.pathname + (yeni.toString() ? '?' + yeni : ''));
+        }
+        $(document).on('click', '#kategoriFiltre a', function () { durum.k = parseInt(this.dataset.k) || 0; filtreleriCiz(); listele(); });
+        $(document).on('click', '#markaFiltre a', function () { durum.m = this.dataset.m; filtreleriCiz(); listele(); });
+        $('#listeArama').on('input', function () { durum.q = this.value.trim(); listele(); });
+        $('#siralama').on('change', listele);
+        filtreleriCiz();
+        listele();
+    </script>
+</body>
+</html>

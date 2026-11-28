@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kurumsal — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="kurumsal">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <div class="row g-4">
+                        <!-- Sol: aynı gruptaki sayfalar -->
+                        <div class="col-lg-3">
+                            <div class="list-group kurumsal-menu" id="sayfaMenu"></div>
+                        </div>
+                        <!-- İçerik: b2b'deki Tanımlamalar → Sayfalar (ContentPages) kaydından gelir -->
+                        <div class="col-lg-9">
+                            <div class="card">
+                                <div class="card-body icerik-sayfa">
+                                    <h4 class="card-title mb-3" id="sayfaBaslik"></h4>
+                                    <p>Bu metin örnektir. Gerçek içerik b2b yönetim panelindeki <b>Tanımlamalar → Sayfalar</b> ekranında
+                                        düzenlenir ve vitrin sitesinde aynen gösterilir; iki sitede ayrı ayrı yazmaya gerek kalmaz.</p>
+                                    <h5>Firmamız</h5>
+                                    <p>Kare El Aletleri; hırdavat, el aletleri, bağlantı elemanları ve yağlama ekipmanları alanında bayilerine
+                                        geniş ürün yelpazesi sunar. Ürün kataloğumuzu bu sitede inceleyebilir, fiyat ve stok bilgisine
+                                        bayi portalımızdan ulaşabilirsiniz.</p>
+                                    <ul>
+                                        <li>Geniş ürün yelpazesi ve güçlü marka portföyü</li>
+                                        <li>Hızlı sevkiyat ve bayi odaklı hizmet</li>
+                                        <li>Güncel fiyat ve stok bilgisine 7/24 B2B erişimi</li>
+                                    </ul>
+                                    <p class="text-muted small mt-4 mb-0">Son güncelleme: 28.11.2026</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var S = window.SHOP;
+        var s = new URLSearchParams(location.search).get('s') || 'hakkimizda';
+        var mevcut = S.sayfalar.find(function (p) { return p.url === 'sayfa.html?s=' + s; }) || S.sayfalar[0];
+        document.getElementById('sayfaBaslik').textContent = mevcut.ad;
+        document.title = mevcut.ad + ' — Kare El Aletleri';
+        document.getElementById('sayfaMenu').innerHTML = S.sayfalar.filter(function (p) { return p.grup === mevcut.grup; })
+            .map(function (p) { return '<a href="' + p.url + '" class="list-group-item list-group-item-action' + (p === mevcut ? ' active' : '') + '">' + kacis(p.ad) + '</a>'; }).join('');
+    </script>
+</body>
+</html>

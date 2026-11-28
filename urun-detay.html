@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ürün Detayı — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/libs/owl.carousel/assets/owl.carousel.min.css" rel="stylesheet" />
+    <link href="assets/libs/owl.carousel/assets/owl.theme.default.min.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="urunler">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-3" id="yol"></ol>
+                    </nav>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row g-4" id="detay"></div>
+                        </div>
+                    </div>
+
+                    <h4 class="shop-baslik">Benzer Ürünler</h4>
+                    <div id="benzerUrunler" class="owl-carousel owl-theme"></div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/libs/owl.carousel/owl.carousel.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var S = window.SHOP;
+        var id = parseInt(new URLSearchParams(location.search).get('id')) || S.urunler[0].id;
+        var u = S.urunler.find(function (x) { return x.id === id; }) || S.urunler[0];
+        var kat = S.kategoriler.find(function (c) { return c.id === u.kategori; }) || {};
+        document.title = u.ad + ' — Kare El Aletleri';
+
+        document.getElementById('yol').innerHTML =
+            '<li class="breadcrumb-item"><a href="index.html">Anasayfa</a></li>' +
+            '<li class="breadcrumb-item"><a href="urunler.html">Ürünler</a></li>' +
+            '<li class="breadcrumb-item"><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></li>' +
+            '<li class="breadcrumb-item active" aria-current="page">' + kacis(u.ad) + '</li>';
+
+        // Taslakta aynı görsel; uygulamada ProductImages tablosundaki tüm görseller
+        var gorseller = [u.gorsel, 'img-' + ((u.id % 8) + 1) + '.png', 'img-' + (((u.id + 3) % 8) + 1) + '.png'];
+        document.getElementById('detay').innerHTML =
+            '<div class="col-md-5">' +
+            '  <div class="detay-ana-gorsel"><img id="anaGorsel" src="assets/images/product/' + kacis(gorseller[0]) + '" alt="' + kacis(u.ad) + '"></div>' +
+            '  <div class="detay-kucuk">' + gorseller.map(function (g, i) { return '<img src="assets/images/product/' + kacis(g) + '" alt="" class="' + (i ? '' : 'secili') + '">'; }).join('') + '</div>' +
+            '</div>' +
+            '<div class="col-md-7">' +
+            '  <span class="text-muted text-uppercase small">' + kacis(u.marka) + '</span>' +
+            '  <h3 class="mt-1 mb-3">' + kacis(u.ad) + '</h3>' +
+            '  <table class="detay-bilgi mb-3"><tbody>' +
+            '    <tr><td>Ürün Kodu</td><td><b>' + kacis(u.kod) + '</b></td></tr>' +
+            '    <tr><td>Marka</td><td><a href="urunler.html?m=' + encodeURIComponent(u.marka) + '">' + kacis(u.marka) + '</a></td></tr>' +
+            '    <tr><td>Kategori</td><td><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></td></tr>' +
+            '    <tr><td>Satış Birimleri</td><td>Adet, Koli (1 Koli = 12 Adet)</td></tr>' +
+            '  </tbody></table>' +
+            '  <h5>Ürün Açıklaması</h5>' +
+            '  <p class="text-muted">Dayanıklı malzemeden üretilmiş, profesyonel kullanıma uygun ürün. Ürün açıklaması b2b panelindeki ürün tanımından gelir.</p>' +
+            '  <div class="bilgi-kutu mt-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">' +
+            '    <div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b><br><span class="text-muted small">Bayiyseniz B2B portalına giriş yapın; değilseniz bizimle iletişime geçin.</span></div>' +
+            '    <div class="d-flex gap-2"><a href="iletisim.html" class="btn btn-outline-dark">Bilgi Al</a>' +
+            '    <a href="' + kacis(S.firma.b2bAdres) + '" target="_blank" rel="noopener" class="btn btn-detay" style="background:#fbd754;font-weight:600">Bayi Girişi</a></div>' +
+            '  </div>' +
+            '</div>';
+
+        $('#detay').on('click', '.detay-kucuk img', function () {
+            $('.detay-kucuk img').removeClass('secili');
+            $(this).addClass('secili');
+            document.getElementById('anaGorsel').src = this.src;
+        });
+
+        document.getElementById('benzerUrunler').innerHTML = S.urunler
+            .filter(function (x) { return x.id !== u.id && (x.kategori === u.kategori || x.marka === u.marka); })
+            .concat(S.urunler.filter(function (x) { return x.id !== u.id; })).slice(0, 8)
+            .map(function (x) { return '<div class="item p-1">' + UrunKarti(x) + '</div>'; }).join('');
+        $('#benzerUrunler').owlCarousel({ margin: 8, dots: false, nav: true, navText: ['<i class="bx bx-chevron-left"></i>', '<i class="bx bx-chevron-right"></i>'],
+            responsive: { 0: { items: 2 }, 576: { items: 3 }, 992: { items: 4 }, 1400: { items: 6 } } });
+    </script>
+</body>
+</html>
