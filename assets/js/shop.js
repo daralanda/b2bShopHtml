@@ -10,15 +10,20 @@
     var header =
         '<header id="page-topbar"><div class="navbar-header">' +
         '  <div class="d-flex align-items-center flex-grow-1">' +
-        '    <div class="navbar-brand-box"><a href="index.html" class="logo logo-light">' +
-        '      <span class="logo-sm"><img src="assets/images/logo.png" alt="" height="22"></span>' +
-        '      <span class="logo-lg"><img src="assets/images/logo.png" alt="" height="17"></span></a></div>' +
+        // Logo: b2b _Layout ile birebir aynı (koyu üst barda logo-light, 35px)
+        '    <div class="navbar-brand-box">' +
+        '      <a href="index.html" class="logo logo-dark"><span class="logo-sm"><img src="assets/images/logo.png" alt="" height="22"></span>' +
+        '        <span class="logo-lg"><img src="assets/images/logo.png" alt="" height="17"></span></a>' +
+        '      <a href="index.html" class="logo logo-light"><span class="logo-sm"><img src="assets/images/logo.png" alt="" height="35"></span>' +
+        '        <span class="logo-lg"><img src="assets/images/logo.png" alt="Kare El Aletleri" height="35"></span></a>' +
+        '    </div>' +
         '    <form class="shop-arama" action="urunler.html" role="search"><div class="input-group">' +
         '      <input type="search" name="q" class="form-control" placeholder="Ürün adı, kodu veya marka ara..." aria-label="Ürün ara">' +
         '      <button class="btn" type="submit" aria-label="Ara"><i class="bx bx-search-alt-2 font-size-18"></i></button></div></form>' +
         '  </div>' +
         '  <div class="d-flex align-items-center gap-2 pe-3">' +
-        '    <a href="' + k(S.firma.b2bAdres) + '" class="shop-b2b-btn" target="_blank" rel="noopener"><i class="bx bx-log-in-circle me-1"></i><span>Bayi Girişi</span></a>' +
+        '    <a href="' + k(S.firma.b2bAdres) + '/register" class="shop-kayit-btn" target="_blank" rel="noopener"><i class="bx bx-user-plus me-1"></i><span>Kayıt Ol</span></a>' +
+        '    <a href="' + k(S.firma.b2bAdres) + '/login" class="shop-b2b-btn" target="_blank" rel="noopener"><i class="bx bx-log-in-circle me-1"></i><span>Bayi Girişi</span></a>' +
         '    <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content" aria-label="Menü"><i class="fa fa-fw fa-bars"></i></button>' +
         '  </div>' +
         '</div></header>' +
@@ -29,6 +34,7 @@
         '      <div class="dropdown-menu">' + S.sayfalar.filter(function (p) { return p.grup === 1; }).map(function (p) { return '<a class="dropdown-item" href="' + p.url + '">' + k(p.ad) + '</a>'; }).join('') + '</div></li>' +
         '    <li class="nav-item"><a class="nav-link' + a('urunler') + '" href="urunler.html"><i class="bx bx-package me-2"></i>Ürünler</a></li>' +
         '    <li class="nav-item"><a class="nav-link' + a('markalar') + '" href="markalar.html"><i class="bx bx-badge-check me-2"></i>Markalar</a></li>' +
+        '    <li class="nav-item"><a class="nav-link' + a('katalog') + '" href="kataloglar.html"><i class="bx bx-book-open me-2"></i>Dijital Katalog</a></li>' +
         '    <li class="nav-item"><a class="nav-link' + a('iletisim') + '" href="iletisim.html"><i class="bx bx-phone me-2"></i>İletişim</a></li>' +
         '  </ul></div></nav></div></div>';
 

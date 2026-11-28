@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dijital Katalog — Kare El Aletleri</title>
+    <link rel="shortcut icon" href="assets/images/favicon.ico">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="assets/css/icons.min.css" rel="stylesheet" />
+    <link href="assets/css/app.min.css" rel="stylesheet" />
+    <link href="assets/css/b2b.css" rel="stylesheet" />
+    <link href="assets/css/shop.css" rel="stylesheet" />
+</head>
+<body data-topbar="dark" data-layout="horizontal" data-sayfa="katalog">
+    <div id="layout-wrapper">
+        <div id="shop-header"></div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <h4 class="shop-baslik mt-0">Dijital Kataloglar</h4>
+                    <div class="row g-3" id="katalogListesi"></div>
+                </div>
+            </div>
+            <div id="shop-footer"></div>
+        </div>
+    </div>
+
+    <script src="assets/libs/jquery/jquery.min.js"></script>
+    <script src="assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/shop.js"></script>
+    <script>
+        var S = window.SHOP;
+        document.getElementById('katalogListesi').innerHTML = S.kataloglar.map(function (c) {
+            return '<div class="col-6 col-md-4 col-xl-3"><a class="katalog-kart" href="katalog.html?id=' + c.id + '">' +
+                '<span class="kapak"><canvas data-pdf="' + kacis(c.pdf) + '"></canvas><span class="ac"><i class="bx bx-book-open"></i> Kataloğu Aç</span></span>' +
+                '<span class="bilgi"><b>' + kacis(c.ad) + '</b><small>' + kacis(c.aciklama) + '</small><small class="text-muted">' + kacis(c.tarih) + '</small></span></a></div>';
+        }).join('');
+
+        // Kapak görseli: PDF'in ilk sayfası (uygulamada yüklemede bir kez üretilip resim olarak saklanabilir)
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+            document.querySelectorAll('canvas[data-pdf]').forEach(function (cv) {
+                pdfjsLib.getDocument(cv.dataset.pdf).promise
+                    .then(function (pdf) { return pdf.getPage(1); })
+                    .then(function (page) {
+                        var vp = page.getViewport({ scale: 400 / page.getViewport({ scale: 1 }).width });
+                        cv.width = vp.width; cv.height = vp.height;
+                        return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                    })
+                    .catch(function () { cv.replaceWith(Object.assign(document.createElement('i'), { className: 'bx bxs-file-pdf kapak-yok' })); });
+            });
+        }
+    </script>
+</body>
+</html>

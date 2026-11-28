@@ -12,6 +12,11 @@ aynı renkler ve aynı header / menü / footer yapısı. **Fiyat ve barkod göst
 | `sayfa.html` | Kurumsal ve sözleşme sayfaları (`?s=hakkimizda` ...) |
 | `iletisim.html` | İletişim bilgileri ve form |
 | `markalar.html` | Marka listesi |
+| `kataloglar.html` | Dijital katalog listesi (kapak = PDF'in ilk sayfası) |
+| `katalog.html` | PDF → sayfa çevrilen dijital katalog (`?id=`); PDF.js + StPageFlip, tam ekran ve PDF indirme |
+
+Dijital katalog: yönetici PDF yükler (uygulamada b2b panelinden), site PDF'i sayfa sayfa resme çevirip kitap gibi
+çevrilen katalog olarak gösterir. Örnek PDF: `assets/kataloglar/urun-katalogu-2026.pdf`.
 
 ## Yapı
 - `assets/css/shop.css` — vitrine özel stiller (tema dosyaları b2b'den kopyalandı)

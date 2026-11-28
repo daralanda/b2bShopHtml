@@ -108,3 +108,27 @@ body[data-layout=horizontal] .page-content { padding-bottom: 1.5rem; }
 .owl-carousel .owl-nav button.owl-next { right: -6px; }
 .owl-carousel .owl-nav button:hover { background: var(--shop-sari) !important; }
 .owl-carousel .owl-nav button.disabled { display: none; }
+
+/* Kayıt Ol: Bayi Girişi'nin yanında çerçeveli ikincil düğme */
+.shop-kayit-btn { border: 1px solid var(--shop-sari); color: var(--shop-sari) !important; font-weight: 600; border-radius: .375rem; padding: .4rem .85rem; white-space: nowrap; }
+    .shop-kayit-btn:hover { background: rgba(251, 215, 84, .12); }
+@media (max-width: 767.98px) { .shop-kayit-btn span { display: none; } .shop-kayit-btn, .shop-b2b-btn { padding: .4rem .55rem; } }
+
+/* ---- Dijital katalog ---- */
+.katalog-kart { display: block; background: #fff; border: 1px solid #eff2f7; border-radius: .5rem; overflow: hidden; color: inherit; transition: box-shadow .15s; height: 100%; }
+    .katalog-kart:hover { box-shadow: 0 .4rem 1rem rgba(18, 38, 63, .1); color: inherit; }
+    .katalog-kart .kapak { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1.3; background: #f2f2f5; overflow: hidden; }
+        .katalog-kart .kapak canvas { width: 82%; height: auto; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+        .katalog-kart .kapak .kapak-yok { font-size: 64px; color: #d1403f; }
+        .katalog-kart .kapak .ac { position: absolute; inset: auto 0 0 0; padding: .5rem; text-align: center; background: var(--shop-sari); font-weight: 600; transform: translateY(100%); transition: transform .15s; }
+    .katalog-kart:hover .kapak .ac { transform: none; }
+    .katalog-kart .bilgi { display: flex; flex-direction: column; gap: .15rem; padding: .75rem; }
+        .katalog-kart .bilgi small { font-size: 12px; color: #74788d; }
+.katalog-arac { display: flex; align-items: center; gap: .35rem; }
+    .katalog-arac .btn { width: 38px; height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+    .katalog-arac .sayfa-no { min-width: 70px; text-align: center; font-weight: 600; }
+.katalog-sahne { position: relative; background: #e9eaef; border-radius: .5rem; padding: 1.5rem; min-height: 520px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .katalog-sahne:fullscreen { border-radius: 0; padding: 2rem; }
+    #katalogKitap { width: 100%; max-width: 1100px; margin: 0 auto; }
+.katalog-yukleniyor { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #74788d; }
+@media (max-width: 575.98px) { .katalog-sahne { padding: .5rem; min-height: 420px; } }

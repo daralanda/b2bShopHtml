@@ -30,6 +30,11 @@ window.SHOP = {
         { id: 11, kod: 'ERS-DG-12', ad: 'ERSA Doğalgaz Vanası 1/2"', marka: 'ERSA', kategori: 4, gorsel: 'img-3.png' },
         { id: 12, kod: 'AYD-MK-04', ad: 'AYDIN 4\'lü Monofaze Plastik Makara', marka: 'AYDIN', kategori: 3, gorsel: 'img-4.png' }
     ],
+    // Dijital kataloglar: yönetici PDF yükler, site sayfa sayfa çevrilen katalog olarak gösterir (PDF.js + StPageFlip)
+    kataloglar: [
+        { id: 1, ad: 'Ürün Kataloğu 2026', aciklama: 'Tüm ürün gruplarımız', pdf: 'assets/kataloglar/urun-katalogu-2026.pdf', tarih: '28.11.2026' },
+        { id: 2, ad: 'Yağlama Ekipmanları', aciklama: 'Yağdanlık, gres pompası ve hortumlar', pdf: 'assets/kataloglar/urun-katalogu-2026.pdf', tarih: '28.11.2026' }
+    ],
     // Footer / kurumsal sayfalar (b2b'deki Tanımlamalar → Sayfalar ile aynı gruplar)
     sayfalar: [
         { url: 'sayfa.html?s=hakkimizda', ad: 'Hakkımızda', grup: 1 },
