@@ -60,6 +60,7 @@
         var mevcut = S.sayfalar.find(function (p) { return p.url === 'sayfa.html?s=' + s; }) || S.sayfalar[0];
         document.getElementById('sayfaBaslik').textContent = mevcut.ad;
         document.title = mevcut.ad + ' — Kare El Aletleri';
+        Yol([{ ad: mevcut.ad }]);
         document.getElementById('sayfaMenu').innerHTML = S.sayfalar.filter(function (p) { return p.grup === mevcut.grup; })
             .map(function (p) { return '<a href="' + p.url + '" class="list-group-item list-group-item-action' + (p === mevcut ? ' active' : '') + '">' + kacis(p.ad) + '</a>'; }).join('');
     </script>

@@ -20,9 +20,6 @@
         <div class="main-content">
             <div class="page-content">
                 <div class="container-fluid">
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb mb-3" id="yol"></ol>
-                    </nav>
                     <div class="card">
                         <div class="card-body">
                             <div class="row g-4" id="detay"></div>
@@ -49,11 +46,7 @@
         var kat = S.kategoriler.find(function (c) { return c.id === u.kategori; }) || {};
         document.title = u.ad + ' — Kare El Aletleri';
 
-        document.getElementById('yol').innerHTML =
-            '<li class="breadcrumb-item"><a href="index.html">Anasayfa</a></li>' +
-            '<li class="breadcrumb-item"><a href="urunler.html">Ürünler</a></li>' +
-            '<li class="breadcrumb-item"><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></li>' +
-            '<li class="breadcrumb-item active" aria-current="page">' + kacis(u.ad) + '</li>';
+        Yol([{ ad: kat.ad, url: 'urunler.html?k=' + kat.id }, { ad: u.ad }]);
 
         // Taslakta aynı görsel; uygulamada ProductImages tablosundaki tüm görseller
         var gorseller = [u.gorsel, 'img-' + ((u.id % 8) + 1) + '.png', 'img-' + (((u.id + 3) % 8) + 1) + '.png'];
@@ -71,13 +64,13 @@
             '    <tr><td>Kategori</td><td><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></td></tr>' +
             '    <tr><td>Satış Birimleri</td><td>Adet, Koli (1 Koli = 12 Adet)</td></tr>' +
             '  </tbody></table>' +
-            '  <h5>Ürün Açıklaması</h5>' +
-            '  <p class="text-muted">Dayanıklı malzemeden üretilmiş, profesyonel kullanıma uygun ürün. Ürün açıklaması b2b panelindeki ürün tanımından gelir.</p>' +
-            '  <div class="bilgi-kutu mt-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">' +
+            '  <div class="bilgi-kutu mb-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">' +
             '    <div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b><br><span class="text-muted small">Bayiyseniz B2B portalına giriş yapın; değilseniz bizimle iletişime geçin.</span></div>' +
             '    <div class="d-flex gap-2"><a href="iletisim.html" class="btn btn-outline-dark">Bilgi Al</a>' +
             '    <a href="' + kacis(S.firma.b2bAdres) + '" target="_blank" rel="noopener" class="btn btn-detay" style="background:#fbd754;font-weight:600">Bayi Girişi</a></div>' +
             '  </div>' +
+            '  <h5>Ürün Açıklaması</h5>' +
+            '  <p class="text-muted">Dayanıklı malzemeden üretilmiş, profesyonel kullanıma uygun ürün. Ürün açıklaması b2b panelindeki ürün tanımından gelir.</p>' +
             '</div>';
 
         $('#detay').on('click', '.detay-kucuk img', function () {

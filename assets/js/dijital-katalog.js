@@ -80,7 +80,7 @@
         '.dk-no{min-width:78px;text-align:center;font-weight:600}',
         '.dk-git{width:80px;height:34px;border:1px solid #ced4da;border-radius:.375rem;padding:0 .5rem}',
         '.dk-sahne{position:relative;background:#e9eaef;border-radius:.5rem;padding:1.5rem;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden}',
-        '.dk-sahne:fullscreen{border-radius:0;padding:2rem}',
+        '.dk-sahne:fullscreen{border-radius:0;padding:24px;height:100vh;min-height:0;background:#2a3042}',
         '.dk-kitap{width:100%;margin:0 auto}',
         '.dk-sayfa{background:#fff}',
         '.dk-sayfa img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}',
@@ -205,11 +205,7 @@
     Katalog.prototype._kitapKur = function () {
         var self = this, s = this.s;
         if (this.durum) { this.durum.remove(); this.durum = null; }
-        if (s.ekranaSigdir) {
-            var cift = global.innerWidth >= 768;
-            var yukseklik = Math.max(380, global.innerHeight - s.ustBosluk);
-            this.kitapKap.style.maxWidth = Math.round(yukseklik / this.oran * (cift ? 2 : 1)) + 'px';
-        }
+        this._boyutla();
         for (var i = 0; i < this.toplam; i++) {
             var d = el('div', 'dk-sayfa', '<span class="dk-bekle">Sayfa ' + (i + 1) + '</span>');
             this.sayfaDivleri.push(d);
@@ -231,8 +227,24 @@
             if (e.key === 'ArrowRight') self.sonraki();
         };
         document.addEventListener('keydown', this._klavye);
+        // Tam ekrana girip çıkınca ve pencere boyutu değişince kitap yeniden sığdırılır
+        this._boyut = function () { self._boyutla(); if (self.kitap && self.kitap.update) self.kitap.update(); };
+        document.addEventListener('fullscreenchange', this._boyut);
+        global.addEventListener('resize', this._boyut);
         this._sayfaDegisti();
         if (s.olaylar.hazir) s.olaylar.hazir(this);
+    };
+
+    // Kitabın genişliği, yüksekliği görünür alana sığacak şekilde sınırlanır (çift sayfa = 2 x sayfa genişliği).
+    // Tam ekranda sahnenin tamamı, normalde pencere yüksekliği eksi başlık payı kullanılır.
+    Katalog.prototype._boyutla = function () {
+        if (!this.s.ekranaSigdir) return;
+        var tam = document.fullscreenElement === this.sahne;
+        var cift = global.innerWidth >= 768;
+        var yukseklik = tam
+            ? global.innerHeight - 48                                    // sahnenin üst/alt iç boşluğu
+            : Math.max(380, global.innerHeight - this.s.ustBosluk);
+        this.kitapKap.style.maxWidth = Math.max(260, Math.floor(yukseklik / this.oran * (cift ? 2 : 1))) + 'px';
     };
 
     Katalog.prototype._sayfaDegisti = function () {
@@ -338,6 +350,7 @@
 
     Katalog.prototype.yokEt = function () {
         if (this._klavye) document.removeEventListener('keydown', this._klavye);
+        if (this._boyut) { document.removeEventListener('fullscreenchange', this._boyut); global.removeEventListener('resize', this._boyut); }
         if (this.kitap && this.kitap.destroy) { try { this.kitap.destroy(); } catch (e) { } }
         if (this.pdf) { try { this.pdf.destroy(); } catch (e) { } }
         this.kap.innerHTML = '';

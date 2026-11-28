@@ -18,7 +18,6 @@
         <div class="main-content">
             <div class="page-content">
                 <div class="container-fluid">
-                    <a href="kataloglar.html" class="small"><i class="bx bx-chevron-left"></i> Tüm Kataloglar</a>
                     <!-- Dijital katalog eklentisi (assets/js/dijital-katalog.js) bu kabı doldurur -->
                     <div id="katalog" class="mt-1"></div>
                 </div>
@@ -37,11 +36,13 @@
         var id = parseInt(new URLSearchParams(location.search).get('id')) || S.kataloglar[0].id;
         var katalog = S.kataloglar.find(function (c) { return c.id === id; }) || S.kataloglar[0];
         document.title = katalog.ad + ' — Kare El Aletleri';
+        Yol([{ ad: katalog.ad }]);
         // Hazır sayfa resimleri varsa onlar (hızlı), yoksa PDF doğrudan kataloğa çevrilir
         DijitalKatalog.olustur('#katalog', {
             baslik: katalog.ad,
             pdf: katalog.pdf,
-            sayfalar: katalog.sayfalar || null
+            sayfalar: katalog.sayfalar || null,
+            ustBosluk: 280
         });
     </script>
 </body>

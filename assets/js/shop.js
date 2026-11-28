@@ -61,6 +61,38 @@
     // Arama kutusunda mevcut aramayı göster
     var q = new URLSearchParams(location.search).get('q');
     if (q) document.querySelector('.shop-arama input').value = q;
+
+    // Breadcrumb: anasayfa hariç her sayfada içeriğin üstünde. Bölüm data-sayfa'dan, son halka sayfa başlığından gelir;
+    // başlığı sonradan belli olan sayfalar Yol([...]) ile ara halkaları ve son halkayı günceller.
+    var BOLUMLER = {
+        urunler: { ad: 'Ürünler', url: 'urunler.html' },
+        markalar: { ad: 'Markalar', url: 'markalar.html' },
+        katalog: { ad: 'Dijital Katalog', url: 'kataloglar.html' },
+        kurumsal: { ad: 'Kurumsal', url: 'sayfa.html?s=hakkimizda' },
+        iletisim: { ad: 'İletişim', url: 'iletisim.html' }
+    };
+    var kapsayici = document.querySelector('.page-content > .container-fluid');
+    if (aktif !== 'anasayfa' && kapsayici) {
+        var nav = document.createElement('nav');
+        nav.className = 'shop-yol';
+        nav.setAttribute('aria-label', 'breadcrumb');
+        kapsayici.insertBefore(nav, kapsayici.firstChild);
+        window.Yol = function (halkalar) {
+            var bolum = BOLUMLER[aktif];
+            var liste = [{ ad: 'Anasayfa', url: 'index.html' }];
+            if (bolum) liste.push(bolum);
+            (halkalar || []).forEach(function (h) { if (!bolum || h.ad !== bolum.ad) liste.push(h); });
+            nav.innerHTML = '<ol class="breadcrumb mb-0">' + liste.map(function (h, i) {
+                var son = i === liste.length - 1;
+                return son ? '<li class="breadcrumb-item active" aria-current="page">' + k(h.ad) + '</li>'
+                    : '<li class="breadcrumb-item"><a href="' + k(h.url) + '">' + k(h.ad) + '</a></li>';
+            }).join('') + '</ol>';
+        };
+        var baslik = (document.title.split(' — ')[0] || '').trim();
+        window.Yol(baslik && (!BOLUMLER[aktif] || BOLUMLER[aktif].ad !== baslik) ? [{ ad: baslik }] : []);
+    } else {
+        window.Yol = function () { };
+    }
 })();
 
 // Ürün kartı (fiyat ve barkod yok)

@@ -159,3 +159,22 @@ body[data-layout=horizontal] .page-content { padding-bottom: 1.5rem; }
     .detay-bilgi td:first-child { width: 110px; }
     .dk-arac { flex-direction: column; align-items: flex-start; }
 }
+
+/* Header arama: logo ile düğmeler arasındaki tüm genişliği kaplar */
+.shop-arama { max-width: none; flex: 1 1 auto; min-width: 0; margin: 0 1rem 0 .5rem; }
+
+/* Breadcrumb (shop.js her sayfaya ekler) */
+.shop-yol { margin-bottom: 1rem; }
+    .shop-yol .breadcrumb { font-size: 13px; background: transparent; padding: 0; }
+    .shop-yol .breadcrumb-item a { color: #74788d; }
+        .shop-yol .breadcrumb-item a:hover { color: var(--shop-kirmizi); }
+    .shop-yol .breadcrumb-item.active { color: #343a40; font-weight: 500; }
+/* Breadcrumb ayracı */
+.shop-yol .breadcrumb-item + .breadcrumb-item { padding-left: .5rem; }
+    .shop-yol .breadcrumb-item + .breadcrumb-item::before { content: "›"; display: inline-block; float: none; padding-right: .5rem; color: #adb5bd; font-weight: 600; }
+
+/* İletişim bilgileri: ikonlar eşit boyutlu daire içinde, metinle aynı hizada */
+.iletisim-satir { display: flex; align-items: flex-start; gap: .85rem; margin-bottom: 1rem; }
+.iletisim-ikon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(251, 215, 84, .25); color: #9a7b00; font-size: 20px; line-height: 1; }
+    .iletisim-ikon i { line-height: 1; }
+.iletisim-satir > div { padding-top: .1rem; }
