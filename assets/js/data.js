@@ -7,29 +7,11 @@ window.SHOP = {
         eposta: 'info@kareelaletleri.com',
         b2bAdres: 'https://b2b.kareelaletleri.com'
     },
-    kategoriler: [
-        { id: 1, ad: 'Hırdavat', ikon: 'bx bx-wrench' },
-        { id: 2, ad: 'Bağlantı Elemanları', ikon: 'bx bx-link-alt' },
-        { id: 3, ad: 'Akülü / Elektrikli', ikon: 'bx bx-bolt-circle' },
-        { id: 4, ad: 'Doğalgaz', ikon: 'bx bx-gas-pump' },
-        { id: 5, ad: 'Yağlama Ekipmanları', ikon: 'bx bx-droplet' },
-        { id: 6, ad: 'El Aletleri', ikon: 'bx bx-briefcase-alt-2' }
-    ],
-    markalar: ['KARE', 'FUKAR', 'SARI', 'BANT', 'SPECCO', 'UGR', 'MADE', 'ERSA', 'AYDIN'],
-    urunler: [
-        { id: 1, kod: 'FKR-1000', ad: 'FUKAR El Yağdanlığı 1000 CC (Maxi)', marka: 'FUKAR', kategori: 5, gorsel: 'img-1.png', yeni: true },
-        { id: 2, kod: 'FKR-0500', ad: 'FUKAR El Yağdanlığı 500 CC (Büyük)', marka: 'FUKAR', kategori: 5, gorsel: 'img-2.png', yeni: true },
-        { id: 3, kod: 'FKR-0350', ad: 'FUKAR El Yağdanlığı 350 CC (Orta)', marka: 'FUKAR', kategori: 5, gorsel: 'img-3.png' },
-        { id: 4, kod: 'FRM-500', ad: 'FORMAK Gres Pompası 500 CC', marka: 'MADE', kategori: 5, gorsel: 'img-4.png', yeni: true },
-        { id: 5, kod: 'FKR-H50', ad: 'FUKAR Gres Yağ Pompası Hortumu 50 cm (3/16-R1)', marka: 'FUKAR', kategori: 5, gorsel: 'img-5.png' },
-        { id: 6, kod: 'KR-PNS-01', ad: 'KARE Kombine Pense 8"', marka: 'KARE', kategori: 6, gorsel: 'img-6.png' },
-        { id: 7, kod: 'SR-TRN-10', ad: 'SARI Tornavida Seti 10 Parça', marka: 'SARI', kategori: 6, gorsel: 'img-7.png', yeni: true },
-        { id: 8, kod: 'BNT-IZ-19', ad: 'BANT İzole Bant 19 mm x 10 m', marka: 'BANT', kategori: 1, gorsel: 'img-8.png' },
-        { id: 9, kod: 'SPC-DB-08', ad: 'SPECCO Dübel 8 mm (100 Adet)', marka: 'SPECCO', kategori: 2, gorsel: 'img-1.png' },
-        { id: 10, kod: 'UGR-VD-M8', ad: 'UGR Altıgen Başlı Cıvata M8x40', marka: 'UGR', kategori: 2, gorsel: 'img-2.png' },
-        { id: 11, kod: 'ERS-DG-12', ad: 'ERSA Doğalgaz Vanası 1/2"', marka: 'ERSA', kategori: 4, gorsel: 'img-3.png' },
-        { id: 12, kod: 'AYD-MK-04', ad: 'AYDIN 4\'lü Monofaze Plastik Makara', marka: 'AYDIN', kategori: 3, gorsel: 'img-4.png' }
-    ],
+    // Ürün, marka ve kategori verisi assets/data/katalog.json'dan yüklenir (b2b veritabanından 1000 ürün;
+    // fiyat, stok ve barkod YOK). Uygulamada bu dosyanın yerini bir API alacak. Sayfalar SHOP.hazir.then(...) ile bekler.
+    kategoriler: [],
+    markalar: [],
+    urunler: [],
     // Dijital kataloglar: yönetici PDF yükler, site sayfa sayfa çevrilen katalog olarak gösterir (PDF.js + StPageFlip)
     kataloglar: [
         // KARE202643.pdf (136 sayfa, 132 MB) yüklemede bir kez sayfa sayfa JPG'ye çevrildi; site resimleri gösterir
@@ -52,3 +34,59 @@ window.SHOP = {
         { url: 'sayfa.html?s=urun-iade-talebi', ad: 'Ürün İade Talebi', grup: 3 }
     ]
 };
+
+(function (S) {
+    var IKONLAR = ['bx bx-wrench', 'bx bx-link-alt', 'bx bx-bolt-circle', 'bx bx-gas-pump', 'bx bx-droplet', 'bx bx-briefcase-alt-2'];
+    S.resimYok = 'assets/images/urun-yok.svg';
+
+    // Göreli /uploads/... adresleri b2b sunucusuna bağlanır
+    function tamAdres(u) {
+        if (!u) return null;
+        return /^https?:\/\//i.test(u) ? u : S.firma.b2bAdres + (u.charAt(0) === '/' ? '' : '/') + u;
+    }
+    // "AKÜLÜ ELEKTRİKLİ" → "Akülü Elektrikli"
+    function baslikHarf(s) {
+        return String(s || '').toLocaleLowerCase('tr').replace(/(^|[\s\/(-])(\S)/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr'); });
+    }
+
+    S.kategori = function (id) { return S.kategoriler.find(function (c) { return c.id === id; }) || { id: id, ad: '' }; };
+    // Ürünün satış birimleri: "Adet, Koli (1 Koli = 20 Adet)"
+    S.birimMetni = function (u) {
+        if (!u.birimler || !u.birimler.length) return '-';
+        return u.birimler.map(function (b) { return b.adet > 1 ? b.ad + ' (' + b.adet + ' adet)' : b.ad; }).join(', ');
+    };
+
+    S.hazir = fetch('assets/data/katalog.json')
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (v) {
+            S.kategoriler = v.kategoriler.map(function (c, i) { return { id: c.id, ad: baslikHarf(c.ad), ikon: IKONLAR[i % IKONLAR.length] }; });
+            // Aynı adlı markalar (ör. iki BANT kaydı) tek marka olarak gösterilir; logosu olan tercih edilir
+            var markaAdi = {}, tekil = {};
+            v.markalar.forEach(function (m) {
+                markaAdi[m.id] = m.ad;
+                var k = tekil[m.ad];
+                if (!k) tekil[m.ad] = k = { ad: m.ad, sira: m.sira, logo: null, idler: [] };
+                k.idler.push(m.id);
+                if (!k.logo && m.logo) k.logo = tamAdres(m.logo);
+            });
+            S.markalar = Object.keys(tekil).map(function (a) { return tekil[a]; });
+            S.urunler = v.urunler.map(function (u, i) {
+                var gorseller = (u.gorseller || []).map(tamAdres).filter(Boolean);
+                return {
+                    id: u.id, kod: u.kod, ad: u.ad, kategori: u.kategori,
+                    marka: markaAdi[u.marka] || '', aciklama: u.aciklama || '',
+                    gorseller: gorseller, gorsel: gorseller[0] || S.resimYok,
+                    birimler: u.birimler || [],
+                    yeni: i < 12          // liste en yeniden eskiye; ilk 12 "Yeni"
+                };
+            });
+            S.markalar.forEach(function (m) { m.adet = S.urunler.filter(function (u) { return u.marka === m.ad; }).length; });
+            return S;
+        })
+        .catch(function (e) {
+            console.error('Ürün verisi yüklenemedi', e);
+            var kap = document.querySelector('.page-content > .container-fluid');
+            if (kap) kap.insertAdjacentHTML('afterbegin', '<div class="alert alert-danger">Ürün verisi yüklenemedi. Sayfayı bir web sunucusu üzerinden açın (dosyayı çift tıklayarak açınca tarayıcı JSON okumaya izin vermez).</div>');
+            throw e;
+        });
+})(window.SHOP);

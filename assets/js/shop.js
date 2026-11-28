@@ -101,7 +101,7 @@ function UrunKarti(u) {
     return '<div class="urun-kart position-relative">' +
         (u.yeni ? '<span class="badge bg-danger etiket-yeni">Yeni</span>' : '') +
         '<button type="button" class="onizle-ikon" data-onizle="' + u.id + '" title="Hızlı önizleme" aria-label="Hızlı önizleme"><i class="bx bx-show"></i></button>' +
-        '<a class="gorsel" href="urun-detay.html?id=' + u.id + '"><img src="assets/images/product/' + kacis(u.gorsel) + '" alt="' + kacis(u.ad) + '" loading="lazy"></a>' +
+        '<a class="gorsel" href="urun-detay.html?id=' + u.id + '"><img class="urun-resim" src="' + kacis(u.gorsel) + '" alt="' + kacis(u.ad) + '" loading="lazy"></a>' +
         '<div class="govde"><span class="marka">' + kacis(u.marka) + ' · ' + kacis(kat) + '</span>' +
         '<a class="ad" href="urun-detay.html?id=' + u.id + '">' + kacis(u.ad) + '</a>' +
         '<span class="kod">Ürün Kodu: ' + kacis(u.kod) + '</span>' +
@@ -165,14 +165,14 @@ function UrunKarti(u) {
         aktifId = id;
         var kat = S.kategoriler.find(function (c) { return c.id === u.kategori; }) || {};
         // Taslakta örnek görseller; uygulamada ProductImages tablosundaki görseller
-        var gorseller = [u.gorsel, 'img-' + ((u.id % 8) + 1) + '.png', 'img-' + (((u.id + 3) % 8) + 1) + '.png'];
+        var gorseller = u.gorseller.length ? u.gorseller : [u.gorsel];
         var url = 'urun-detay.html?id=' + u.id;
         modal.querySelector('#onizleBaslik').textContent = u.ad;
         modal.querySelector('#onizleDetay').href = url;
         modal.querySelector('#onizleIcerik').innerHTML =
             '<div class="col-md-5">' +
-            '  <div class="detay-ana-gorsel"><img src="assets/images/product/' + kacis(gorseller[0]) + '" alt="' + kacis(u.ad) + '"></div>' +
-            '  <div class="detay-kucuk">' + gorseller.map(function (g, i) { return '<img src="assets/images/product/' + kacis(g) + '" alt="" class="' + (i ? '' : 'secili') + '">'; }).join('') + '</div>' +
+            '  <div class="detay-ana-gorsel"><img class="urun-resim" src="' + kacis(gorseller[0]) + '" alt="' + kacis(u.ad) + '"></div>' +
+            '  <div class="detay-kucuk">' + gorseller.map(function (g, i) { return '<img src="' + kacis(g) + '" alt="" class="urun-resim' + (i ? '' : ' secili') + '">'; }).join('') + '</div>' +
             '</div>' +
             '<div class="col-md-7">' +
             '  <span class="text-muted text-uppercase small">' + kacis(u.marka) + '</span>' +
@@ -182,7 +182,7 @@ function UrunKarti(u) {
             '    <tr><td>Ürün Kodu</td><td><b>' + kacis(u.kod) + '</b></td></tr>' +
             '    <tr><td>Marka</td><td><a href="urunler.html?m=' + encodeURIComponent(u.marka) + '">' + kacis(u.marka) + '</a></td></tr>' +
             '    <tr><td>Kategori</td><td><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></td></tr>' +
-            '    <tr><td>Satış Birimleri</td><td>Adet, Koli (1 Koli = 12 Adet)</td></tr>' +
+            '    <tr><td>Satış Birimleri</td><td>' + kacis(S.birimMetni(u)) + '</td></tr>' +
             '  </tbody></table>' +
             '  <div class="bilgi-kutu mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">' +
             '    <div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b></div>' +
@@ -190,7 +190,7 @@ function UrunKarti(u) {
             '    <a href="' + kacis(S.firma.b2bAdres) + '/login" target="_blank" rel="noopener" class="btn btn-sm btn-detay">Bayi Girişi</a></div>' +
             '  </div>' +
             '  <h6>Ürün Açıklaması</h6>' +
-            '  <p class="text-muted mb-0">Dayanıklı malzemeden üretilmiş, profesyonel kullanıma uygun ürün. Ürün açıklaması b2b panelindeki ürün tanımından gelir.</p>' +
+            '  <p class="text-muted mb-0">' + (u.aciklama ? kacis(u.aciklama) : 'Bu ürün için açıklama girilmemiş.') + '</p>' +
             '</div>';
         bsModal.show();
     }
@@ -207,3 +207,21 @@ function UrunKarti(u) {
         ac(+b.getAttribute('data-onizle'));
     });
 })();
+
+// Ürün resmi yüklenemezse "Görsel yok" görseli gösterilir
+document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img && img.tagName === 'IMG' && img.classList.contains('urun-resim') && img.src.indexOf('urun-yok.svg') < 0) {
+        img.src = window.SHOP.resimYok;
+    }
+}, true);
+
+// Marka kutusu: logosu varsa logo, yoksa (ya da logo yüklenemezse) marka adı
+function MarkaKutusu(m, adetGoster) {
+    var url = 'urunler.html?m=' + encodeURIComponent(m.ad);
+    var ic = m.logo
+        ? '<img class="marka-logo" src="' + kacis(m.logo) + '" alt="' + kacis(m.ad) + '" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'marka-ad\',textContent:this.alt}))">'
+        : '<span class="marka-ad">' + kacis(m.ad) + '</span>';
+    return '<a class="marka-kutu flex-column" href="' + url + '" title="' + kacis(m.ad) + '">' + ic +
+        (adetGoster ? '<small class="text-muted fw-normal mt-1">' + (m.adet || 0) + ' ürün</small>' : '') + '</a>';
+}

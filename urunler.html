@@ -55,6 +55,12 @@
                                             <option value="yeni">En yeni</option>
                                             <option value="ad">Ada göre (A-Z)</option>
                                         </select>
+                                        <!-- Gösterim sayısı: sayfada kaç ürün (alttaki seçimle eşli) -->
+                                        <select id="gosterimSayisi" class="form-select form-select-sm sayfa-boyu" style="width:auto" aria-label="Gösterim sayısı" title="Sayfada gösterilecek ürün sayısı">
+                                            <option value="24">24 ürün</option>
+                                            <option value="48">48 ürün</option>
+                                            <option value="96">96 ürün</option>
+                                        </select>
                                         <!-- Satırdaki ürün sayısı (yalnızca ızgarada, geniş ekranda) -->
                                         <div class="btn-group btn-group-sm sutun-secim" role="group" aria-label="Satırdaki ürün sayısı">
                                             <button type="button" class="btn btn-light" data-sutun="4" title="Satırda 4 ürün">4</button>
@@ -70,6 +76,18 @@
                                 </div>
                             </div>
                             <div id="urunListesi"></div>
+                            <!-- Sayfalama: sayfa numaraları + sayfadaki ürün sayısı -->
+                            <div id="sayfalama" class="sayfalama d-none">
+                                <span class="text-muted small" id="sayfaBilgi"></span>
+                                <nav aria-label="Ürün sayfaları"><ul class="pagination pagination-rounded mb-0" id="sayfaNo"></ul></nav>
+                                <label class="d-flex align-items-center gap-2 small text-muted mb-0">Sayfada
+                                    <select id="sayfaBoyu" class="form-select form-select-sm sayfa-boyu" style="width:auto">
+                                        <option value="24">24</option>
+                                        <option value="48">48</option>
+                                        <option value="96">96</option>
+                                    </select> ürün
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -83,6 +101,8 @@
     <script src="assets/js/data.js"></script>
     <script src="assets/js/shop.js"></script>
     <script>
+        // Ürün verisi (assets/data/katalog.json) yüklenince sayfa çizilir
+        SHOP.hazir.then(function () {
         var S = window.SHOP;
         var p = new URLSearchParams(location.search);
         var durum = { k: parseInt(p.get('k')) || 0, m: p.get('m') || '', q: p.get('q') || '' };
@@ -103,11 +123,40 @@
             document.getElementById('kategoriFiltre').innerHTML = kat;
             var mrk = '<a class="list-group-item' + (!durum.m ? ' active' : '') + '" data-m="">Tüm Markalar</a>';
             S.markalar.forEach(function (m) {
-                mrk += '<a class="list-group-item' + (durum.m === m ? ' active' : '') + '" data-m="' + kacis(m) + '">' + kacis(m) + '</a>';
+                if (!m.adet) return;
+                mrk += '<a class="list-group-item' + (durum.m === m.ad ? ' active' : '') + '" data-m="' + kacis(m.ad) + '">' + kacis(m.ad) + ' <span>' + m.adet + '</span></a>';
             });
             document.getElementById('markaFiltre').innerHTML = mrk;
         }
-        function listele() {
+        // Sayfalama: 1000+ ürün tek seferde çizilmez. Sayfa no adreste (?sayfa=), sayfa boyu tarayıcıda hatırlanır.
+        var sayfaBoyu = 48, sayfa = Math.max(1, parseInt(p.get('sayfa')) || 1);
+        try { var kayitli = parseInt(localStorage.getItem('shopSayfaBoyu')); if ([24, 48, 96].indexOf(kayitli) >= 0) sayfaBoyu = kayitli; } catch (e) { }
+        $('.sayfa-boyu').val(sayfaBoyu);
+
+        function sayfalamaCiz(toplam) {
+            var son = Math.max(1, Math.ceil(toplam / sayfaBoyu));
+            var kutu = document.getElementById('sayfalama');
+            kutu.classList.toggle('d-none', toplam === 0);
+            var bas = (sayfa - 1) * sayfaBoyu + 1, bit = Math.min(sayfa * sayfaBoyu, toplam);
+            document.getElementById('sayfaBilgi').textContent = toplam ? bas + '–' + bit + ' / ' + toplam + ' ürün' : '';
+            // Görünen numaralar: ilk, son, seçilinin iki yanı; aralar "…"
+            var no = [], i;
+            for (i = 1; i <= son; i++) if (i === 1 || i === son || Math.abs(i - sayfa) <= 2) no.push(i);
+            var li = function (s, ic, durum, etiket) {
+                return '<li class="page-item' + (durum ? ' ' + durum : '') + '"><a class="page-link" href="#" data-sayfa="' + s + '"' +
+                    (etiket ? ' aria-label="' + etiket + '"' : '') + (durum === 'active' ? ' aria-current="page"' : '') + '>' + ic + '</a></li>';
+            };
+            var h = li(sayfa - 1, '<i class="bx bx-chevron-left"></i>', sayfa === 1 ? 'disabled' : '', 'Önceki sayfa');
+            no.forEach(function (n, j) {
+                if (j && n - no[j - 1] > 1) h += '<li class="page-item disabled"><span class="page-link">…</span></li>';
+                h += li(n, n, n === sayfa ? 'active' : '');
+            });
+            h += li(sayfa + 1, '<i class="bx bx-chevron-right"></i>', sayfa === son ? 'disabled' : '', 'Sonraki sayfa');
+            document.getElementById('sayfaNo').innerHTML = h;
+        }
+
+        function listele(sayfaKoru) {
+            if (sayfaKoru !== true) sayfa = 1;
             // Kategori, marka ya da arama uygulanmışsa "Filtreyi Temizle" görünür
             document.getElementById('filtreTemizle').classList.toggle('d-none', !(durum.k || durum.m || durum.q));
             var q = tr(durum.q);
@@ -117,7 +166,11 @@
             });
             if (document.getElementById('siralama').value === 'ad') liste.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
             else liste.sort(function (a, b) { return b.id - a.id; });
-            document.getElementById('sonucBilgi').textContent = liste.length + ' ürün listeleniyor';
+            var toplam = liste.length;
+            document.getElementById('sonucBilgi').textContent = toplam + ' ürün listeleniyor';
+            sayfa = Math.min(sayfa, Math.max(1, Math.ceil(toplam / sayfaBoyu)));
+            liste = liste.slice((sayfa - 1) * sayfaBoyu, sayfa * sayfaBoyu);
+            sayfalamaCiz(toplam);
             var kap = document.getElementById('urunListesi');
             if (!liste.length) {
                 kap.className = '';
@@ -129,7 +182,7 @@
                     liste.map(function (u) {
                         var kat = (S.kategoriler.find(function (c) { return c.id === u.kategori; }) || {}).ad || '';
                         var url = 'urun-detay.html?id=' + u.id;
-                        return '<tr><td><a href="' + url + '"><img src="assets/images/product/' + kacis(u.gorsel) + '" alt="" loading="lazy"></a></td>' +
+                        return '<tr><td><a href="' + url + '"><img class="urun-resim" src="' + kacis(u.gorsel) + '" alt="" loading="lazy"></a></td>' +
                             '<td data-etiket="Ürün"><a href="' + url + '" class="fw-semibold text-dark">' + kacis(u.ad) + '</a>' + (u.yeni ? ' <span class="badge bg-danger">Yeni</span>' : '') + '</td>' +
                             '<td data-etiket="Kod">' + kacis(u.kod) + '</td><td data-etiket="Marka">' + kacis(u.marka) + '</td><td data-etiket="Kategori">' + kacis(kat) + '</td>' +
                             '<td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-light me-1" data-onizle="' + u.id + '"><i class="bx bx-show"></i> Önizle</button><a href="' + url + '" class="btn btn-sm btn-detay">İncele</a></td></tr>';
@@ -143,12 +196,28 @@
             if (durum.k) yeni.set('k', durum.k);
             if (durum.m) yeni.set('m', durum.m);
             if (durum.q) yeni.set('q', durum.q);
+            if (sayfa > 1) yeni.set('sayfa', sayfa);
             history.replaceState(null, '', location.pathname + (yeni.toString() ? '?' + yeni : ''));
         }
         $(document).on('click', '#kategoriFiltre a', function () { durum.k = parseInt(this.dataset.k) || 0; filtreleriCiz(); listele(); });
         $(document).on('click', '#markaFiltre a', function () { durum.m = this.dataset.m; filtreleriCiz(); listele(); });
         $('#listeArama').on('input', function () { durum.q = this.value.trim(); listele(); });
-        $('#siralama').on('change', listele);
+        $('#siralama').on('change', function () { listele(); });
+        $(document).on('click', '#sayfaNo a[data-sayfa]', function (e) {
+            e.preventDefault();
+            if (this.parentElement.classList.contains('disabled') || this.parentElement.classList.contains('active')) return;
+            sayfa = +this.dataset.sayfa;
+            listele(true);
+            // Yeni sayfada listenin başına dön
+            var ust = document.getElementById('listeSutun').getBoundingClientRect().top + window.pageYOffset - 140;
+            window.scrollTo({ top: Math.max(0, ust), behavior: 'smooth' });
+        });
+        $('.sayfa-boyu').on('change', function () {
+            $('.sayfa-boyu').val(this.value);   // üst ve alt seçim eşit kalır
+            sayfaBoyu = +this.value;
+            try { localStorage.setItem('shopSayfaBoyu', sayfaBoyu); } catch (e) { }
+            listele();
+        });
         $('#filtreTemizle').on('click', function () {
             durum = { k: 0, m: '', q: '' };
             document.getElementById('listeArama').value = '';
@@ -165,8 +234,8 @@
             $('.sutun-secim').toggleClass('d-none', gorunum.tur !== 'izgara');
         }
         function gorunumKaydet() { try { localStorage.setItem('shopGorunum', JSON.stringify(gorunum)); } catch (e) { } }
-        $(document).on('click', '[data-gorunum]', function () { gorunum.tur = this.dataset.gorunum; gorunumKaydet(); gorunumDugmeleri(); listele(); });
-        $(document).on('click', '[data-sutun]', function () { gorunum.sutun = +this.dataset.sutun; gorunumKaydet(); gorunumDugmeleri(); listele(); });
+        $(document).on('click', '[data-gorunum]', function () { gorunum.tur = this.dataset.gorunum; gorunumKaydet(); gorunumDugmeleri(); listele(true); });
+        $(document).on('click', '[data-sutun]', function () { gorunum.sutun = +this.dataset.sutun; gorunumKaydet(); gorunumDugmeleri(); listele(true); });
 
         // Sol filtre sütunu açılır kapanır; kapalıyken liste tam genişlik olur.
         // Tercih masaüstünde hatırlanır; mobilde filtreler gizli başlar.
@@ -194,7 +263,8 @@
         }
         gorunumDugmeleri();
         filtreleriCiz();
-        listele();
+        listele(true);   // adresteki ?sayfa= korunur
+        });
     </script>
 </body>
 </html>

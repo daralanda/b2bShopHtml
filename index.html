@@ -70,6 +70,8 @@
     <script src="assets/js/data.js"></script>
     <script src="assets/js/shop.js"></script>
     <script>
+        // Ürün verisi (assets/data/katalog.json) yüklenince sayfa çizilir
+        SHOP.hazir.then(function () {
         var S = window.SHOP;
         document.getElementById('kategoriler').innerHTML = S.kategoriler.map(function (c) {
             var adet = S.urunler.filter(function (u) { return u.kategori === c.id; }).length;
@@ -80,7 +82,7 @@
             .concat(S.urunler.filter(function (u) { return !u.yeni; })).slice(0, 10)
             .map(function (u) { return '<div class="item p-1">' + UrunKarti(u) + '</div>'; }).join('');
         document.getElementById('markaSlider').innerHTML = S.markalar.map(function (m) {
-            return '<div class="item p-1"><a class="marka-kutu" href="urunler.html?m=' + encodeURIComponent(m) + '">' + kacis(m) + '</a></div>';
+            return '<div class="item p-1">' + MarkaKutusu(m) + '</div>';
         }).join('');
 
         $('#anaSlider').owlCarousel({ items: 1, loop: true, autoplay: true, autoplayTimeout: 5000, dots: true });
@@ -88,6 +90,7 @@
             responsive: { 0: { items: 2 }, 576: { items: 3 }, 992: { items: 4 }, 1400: { items: 6 } } });
         $('#markaSlider').owlCarousel({ margin: 8, dots: false, loop: true, autoplay: true,
             responsive: { 0: { items: 3 }, 768: { items: 5 }, 1200: { items: 8 } } });
+        });
     </script>
 </body>
 </html>

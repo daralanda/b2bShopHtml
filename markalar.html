@@ -31,13 +31,14 @@
     <script src="assets/js/data.js"></script>
     <script src="assets/js/shop.js"></script>
     <script>
+        // Ürün verisi (assets/data/katalog.json) yüklenince sayfa çizilir
+        SHOP.hazir.then(function () {
         var S = window.SHOP;
-        // Uygulamada b2b'deki marka logoları ve sıra numarası (Queno) kullanılır
+        // b2b'deki marka logoları ve sıra numarası (Queno); ürün sayısı katalog.json'dan
         document.getElementById('markaListesi').innerHTML = S.markalar.map(function (m) {
-            var n = S.urunler.filter(function (u) { return u.marka === m; }).length;
-            return '<div class="col-6 col-md-4 col-xl-2"><a class="marka-kutu flex-column" href="urunler.html?m=' + encodeURIComponent(m) + '">' +
-                kacis(m) + '<small class="text-muted fw-normal mt-1">' + n + ' ürün</small></a></div>';
+            return '<div class="col-6 col-md-4 col-xl-2">' + MarkaKutusu(m, true) + '</div>';
         }).join('');
+        });
     </script>
 </body>
 </html>

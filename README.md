@@ -24,10 +24,12 @@ Dijital katalog: yönetici PDF yükler (uygulamada b2b panelinden), site PDF'i s
 
 ## Yapı
 - `assets/css/shop.css` — vitrine özel stiller (tema dosyaları b2b'den kopyalandı)
-- `assets/js/data.js` — örnek veri; uygulamada b2b veritabanından gelecek
+- `assets/data/katalog.json` — b2b veritabanından alınan 1000 ürün, markalar (logo) ve kategoriler; **fiyat, stok, barkod yok**
+- `assets/js/data.js` — firma bilgisi, sayfalar, kataloglar ve `katalog.json` yükleyicisi (`SHOP.hazir`)
 - `assets/js/shop.js` — ortak header / menü / footer ve ürün kartı (uygulamada `_Layout.cshtml`)
 
-Sayfalar doğrudan tarayıcıda (`index.html` çift tıklama) açılabilir; sunucu gerekmez.
+Ürün verisi JSON olarak okunduğu için sayfalar bir web sunucusu üzerinden açılmalıdır (çift tıklayınca tarayıcı JSON okumaya izin vermez).
+Ürün resimleri ve marka logoları b2b sunucusundan (`b2b.kareelaletleri.com/uploads/...`) gelir; yüklenemeyen ürün resmi yerine "Görsel yok", logo yerine marka adı gösterilir.
 
 ## Sonraki adım (planlanan)
 ASP.NET Core projesi olarak b2b çözümüne eklenir, `B2b.Dal` / `B2b.Infrastructure` katmanlarını ve aynı veritabanını

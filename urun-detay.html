@@ -40,6 +40,8 @@
     <script src="assets/js/data.js"></script>
     <script src="assets/js/shop.js"></script>
     <script>
+        // Ürün verisi (assets/data/katalog.json) yüklenince sayfa çizilir
+        SHOP.hazir.then(function () {
         var S = window.SHOP;
         var id = parseInt(new URLSearchParams(location.search).get('id')) || S.urunler[0].id;
         var u = S.urunler.find(function (x) { return x.id === id; }) || S.urunler[0];
@@ -49,11 +51,11 @@
         Yol([{ ad: kat.ad, url: 'urunler.html?k=' + kat.id }, { ad: u.ad }]);
 
         // Taslakta aynı görsel; uygulamada ProductImages tablosundaki tüm görseller
-        var gorseller = [u.gorsel, 'img-' + ((u.id % 8) + 1) + '.png', 'img-' + (((u.id + 3) % 8) + 1) + '.png'];
+        var gorseller = u.gorseller.length ? u.gorseller : [u.gorsel];
         document.getElementById('detay').innerHTML =
             '<div class="col-md-5">' +
-            '  <div class="detay-ana-gorsel"><img id="anaGorsel" src="assets/images/product/' + kacis(gorseller[0]) + '" alt="' + kacis(u.ad) + '"></div>' +
-            '  <div class="detay-kucuk">' + gorseller.map(function (g, i) { return '<img src="assets/images/product/' + kacis(g) + '" alt="" class="' + (i ? '' : 'secili') + '">'; }).join('') + '</div>' +
+            '  <div class="detay-ana-gorsel"><img id="anaGorsel" class="urun-resim" src="' + kacis(gorseller[0]) + '" alt="' + kacis(u.ad) + '"></div>' +
+            '  <div class="detay-kucuk">' + gorseller.map(function (g, i) { return '<img src="' + kacis(g) + '" alt="" class="urun-resim' + (i ? '' : ' secili') + '">'; }).join('') + '</div>' +
             '</div>' +
             '<div class="col-md-7">' +
             '  <span class="text-muted text-uppercase small">' + kacis(u.marka) + '</span>' +
@@ -62,7 +64,7 @@
             '    <tr><td>Ürün Kodu</td><td><b>' + kacis(u.kod) + '</b></td></tr>' +
             '    <tr><td>Marka</td><td><a href="urunler.html?m=' + encodeURIComponent(u.marka) + '">' + kacis(u.marka) + '</a></td></tr>' +
             '    <tr><td>Kategori</td><td><a href="urunler.html?k=' + kat.id + '">' + kacis(kat.ad) + '</a></td></tr>' +
-            '    <tr><td>Satış Birimleri</td><td>Adet, Koli (1 Koli = 12 Adet)</td></tr>' +
+            '    <tr><td>Satış Birimleri</td><td>' + kacis(S.birimMetni(u)) + '</td></tr>' +
             '  </tbody></table>' +
             '  <div class="bilgi-kutu mb-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">' +
             '    <div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b><br><span class="text-muted small">Bayiyseniz B2B portalına giriş yapın; değilseniz bizimle iletişime geçin.</span></div>' +
@@ -70,7 +72,7 @@
             '    <a href="' + kacis(S.firma.b2bAdres) + '" target="_blank" rel="noopener" class="btn btn-detay" style="background:#fbd754;font-weight:600">Bayi Girişi</a></div>' +
             '  </div>' +
             '  <h5>Ürün Açıklaması</h5>' +
-            '  <p class="text-muted">Dayanıklı malzemeden üretilmiş, profesyonel kullanıma uygun ürün. Ürün açıklaması b2b panelindeki ürün tanımından gelir.</p>' +
+            '  <p class="text-muted">' + (u.aciklama ? kacis(u.aciklama) : 'Bu ürün için açıklama girilmemiş.') + '</p>' +
             '</div>';
 
         $('#detay').on('click', '.detay-kucuk img', function () {
@@ -85,6 +87,7 @@
             .map(function (x) { return '<div class="item p-1">' + UrunKarti(x) + '</div>'; }).join('');
         $('#benzerUrunler').owlCarousel({ margin: 8, dots: false, nav: true, navText: ['<i class="bx bx-chevron-left"></i>', '<i class="bx bx-chevron-right"></i>'],
             responsive: { 0: { items: 2 }, 576: { items: 3 }, 992: { items: 4 }, 1400: { items: 6 } } });
+        });
     </script>
 </body>
 </html>
