@@ -178,3 +178,33 @@ body[data-layout=horizontal] .page-content { padding-bottom: 1.5rem; }
 .iletisim-ikon { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(251, 215, 84, .25); color: #9a7b00; font-size: 20px; line-height: 1; }
     .iletisim-ikon i { line-height: 1; }
 .iletisim-satir > div { padding-top: .1rem; }
+
+/* ---- Ürünler: açılır kapanır filtreler ---- */
+.filtre-baslik { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: #343a40; }
+    .filtre-baslik i { font-size: 20px; transition: transform .2s; }
+    .filtre-baslik.collapsed i { transform: rotate(-90deg); }
+    .filtre-baslik:hover { color: var(--shop-kirmizi); }
+
+/* ---- Ürünler: araç çubuğu ---- */
+.liste-arac #listeArama { min-width: 200px; width: auto; }
+.liste-arac .btn.active { background: var(--shop-sari); border-color: var(--shop-sari); color: #000; }
+.liste-arac .btn i { font-size: 16px; vertical-align: middle; }
+
+/* ---- Ürünler: ızgara (satırdaki ürün sayısı seçilebilir) ---- */
+.urun-izgara { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .urun-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .urun-izgara { grid-template-columns: repeat(var(--sutun, 4), minmax(0, 1fr)); } }
+@media (max-width: 1199.98px) { .sutun-secim { display: none !important; } }
+
+/* ---- Ürünler: tablo görünümü ---- */
+.urun-tablo img { width: 56px; height: 56px; object-fit: contain; background: #f8f9fa; border-radius: .375rem; padding: .2rem; }
+.urun-tablo .btn-detay { background: var(--shop-sari); border-color: var(--shop-sari); color: #000; font-weight: 600; }
+@media (max-width: 767.98px) {
+    .urun-tablo thead { display: none; }
+    .urun-tablo tr { display: grid; grid-template-columns: 64px 1fr; gap: .15rem .75rem; padding: .75rem; border-bottom: 1px solid #eff2f7; }
+    .urun-tablo td { border: 0; padding: 0; font-size: 13px; }
+    .urun-tablo td:first-child { grid-row: span 5; }
+    .urun-tablo td[data-etiket]:not(:nth-child(2))::before { content: attr(data-etiket) ": "; color: #74788d; }
+    .urun-tablo td.text-end { text-align: left !important; padding-top: .35rem; }
+    .liste-arac #listeArama { min-width: 0; flex: 1 1 100%; }
+}

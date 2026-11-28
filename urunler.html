@@ -21,12 +21,21 @@
                     <div class="row">
                         <!-- Filtreler -->
                         <div class="col-lg-3">
+                            <!-- Açılır kapanır filtre bölümleri (masaüstünde açık, mobilde kapalı başlar) -->
                             <div class="card filtre-kart">
                                 <div class="card-body">
-                                    <h5 class="card-title mb-3">Kategoriler</h5>
-                                    <div class="list-group" id="kategoriFiltre"></div>
-                                    <h5 class="card-title mt-4 mb-3">Markalar</h5>
-                                    <div class="list-group" id="markaFiltre"></div>
+                                    <button class="filtre-baslik" type="button" data-bs-toggle="collapse" data-bs-target="#kategoriBolum" aria-expanded="true" aria-controls="kategoriBolum">
+                                        Kategoriler <i class="bx bx-chevron-down"></i>
+                                    </button>
+                                    <div class="collapse show filtre-bolum" id="kategoriBolum">
+                                        <div class="list-group pt-2" id="kategoriFiltre"></div>
+                                    </div>
+                                    <button class="filtre-baslik mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#markaBolum" aria-expanded="true" aria-controls="markaBolum">
+                                        Markalar <i class="bx bx-chevron-down"></i>
+                                    </button>
+                                    <div class="collapse show filtre-bolum" id="markaBolum">
+                                        <div class="list-group pt-2" id="markaFiltre"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -36,16 +45,27 @@
                             <div class="card">
                                 <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center justify-content-between">
                                     <div class="text-muted" id="sonucBilgi"></div>
-                                    <div class="d-flex gap-2">
-                                        <input type="search" id="listeArama" class="form-control form-control-sm" placeholder="Listede ara..." style="min-width:220px">
-                                        <select id="siralama" class="form-select form-select-sm" style="width:auto">
+                                    <div class="d-flex flex-wrap gap-2 align-items-center liste-arac">
+                                        <input type="search" id="listeArama" class="form-control form-control-sm" placeholder="Listede ara...">
+                                        <select id="siralama" class="form-select form-select-sm" style="width:auto" aria-label="Sıralama">
                                             <option value="yeni">En yeni</option>
                                             <option value="ad">Ada göre (A-Z)</option>
                                         </select>
+                                        <!-- Satırdaki ürün sayısı (yalnızca ızgarada, geniş ekranda) -->
+                                        <div class="btn-group btn-group-sm sutun-secim" role="group" aria-label="Satırdaki ürün sayısı">
+                                            <button type="button" class="btn btn-light" data-sutun="4" title="Satırda 4 ürün">4</button>
+                                            <button type="button" class="btn btn-light" data-sutun="5" title="Satırda 5 ürün">5</button>
+                                            <button type="button" class="btn btn-light" data-sutun="6" title="Satırda 6 ürün">6</button>
+                                        </div>
+                                        <!-- Görünüm: ızgara / tablo -->
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Görünüm">
+                                            <button type="button" class="btn btn-light" data-gorunum="izgara" title="Izgara görünümü" aria-label="Izgara görünümü"><i class="bx bx-grid-alt"></i></button>
+                                            <button type="button" class="btn btn-light" data-gorunum="tablo" title="Tablo görünümü" aria-label="Tablo görünümü"><i class="bx bx-list-ul"></i></button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row g-3" id="urunListesi"></div>
+                            <div id="urunListesi"></div>
                         </div>
                     </div>
                 </div>
@@ -64,6 +84,10 @@
         var durum = { k: parseInt(p.get('k')) || 0, m: p.get('m') || '', q: p.get('q') || '' };
         document.getElementById('listeArama').value = durum.q;
         if (p.get('ara')) document.getElementById('listeArama').focus();   // mobil arama ikonundan gelindi
+
+        var gorunum = { tur: 'izgara', sutun: 4 };
+        try { Object.assign(gorunum, JSON.parse(localStorage.getItem('shopGorunum') || '{}')); } catch (e) { }
+        if ([4, 5, 6].indexOf(gorunum.sutun) < 0) gorunum.sutun = 4;
 
         function tr(s) { return String(s || '').toLocaleLowerCase('tr'); }
         function filtreleriCiz() {
@@ -88,9 +112,27 @@
             if (document.getElementById('siralama').value === 'ad') liste.sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
             else liste.sort(function (a, b) { return b.id - a.id; });
             document.getElementById('sonucBilgi').textContent = liste.length + ' ürün listeleniyor';
-            document.getElementById('urunListesi').innerHTML = liste.length
-                ? liste.map(function (u) { return '<div class="col-6 col-md-4 col-xl-3">' + UrunKarti(u) + '</div>'; }).join('')
-                : '<div class="col-12"><div class="card"><div class="card-body text-center text-muted py-5">Aramanıza uygun ürün bulunamadı.</div></div></div>';
+            var kap = document.getElementById('urunListesi');
+            if (!liste.length) {
+                kap.className = '';
+                kap.innerHTML = '<div class="card"><div class="card-body text-center text-muted py-5">Aramanıza uygun ürün bulunamadı.</div></div>';
+            } else if (gorunum.tur === 'tablo') {
+                kap.className = 'card';
+                kap.innerHTML = '<div class="table-responsive"><table class="table align-middle mb-0 urun-tablo"><thead class="table-light"><tr>' +
+                    '<th style="width:72px"></th><th>Ürün</th><th>Ürün Kodu</th><th>Marka</th><th>Kategori</th><th></th></tr></thead><tbody>' +
+                    liste.map(function (u) {
+                        var kat = (S.kategoriler.find(function (c) { return c.id === u.kategori; }) || {}).ad || '';
+                        var url = 'urun-detay.html?id=' + u.id;
+                        return '<tr><td><a href="' + url + '"><img src="assets/images/product/' + kacis(u.gorsel) + '" alt="" loading="lazy"></a></td>' +
+                            '<td data-etiket="Ürün"><a href="' + url + '" class="fw-semibold text-dark">' + kacis(u.ad) + '</a>' + (u.yeni ? ' <span class="badge bg-danger">Yeni</span>' : '') + '</td>' +
+                            '<td data-etiket="Kod">' + kacis(u.kod) + '</td><td data-etiket="Marka">' + kacis(u.marka) + '</td><td data-etiket="Kategori">' + kacis(kat) + '</td>' +
+                            '<td class="text-end"><a href="' + url + '" class="btn btn-sm btn-detay">İncele</a></td></tr>';
+                    }).join('') + '</tbody></table></div>';
+            } else {
+                kap.className = 'urun-izgara';
+                kap.style.setProperty('--sutun', gorunum.sutun);
+                kap.innerHTML = liste.map(UrunKarti).join('');
+            }
             var yeni = new URLSearchParams();
             if (durum.k) yeni.set('k', durum.k);
             if (durum.m) yeni.set('m', durum.m);
@@ -101,6 +143,23 @@
         $(document).on('click', '#markaFiltre a', function () { durum.m = this.dataset.m; filtreleriCiz(); listele(); });
         $('#listeArama').on('input', function () { durum.q = this.value.trim(); listele(); });
         $('#siralama').on('change', listele);
+
+        // Görünüm tercihi (ızgara/tablo, satırdaki ürün sayısı) tarayıcıda hatırlanır
+        function gorunumDugmeleri() {
+            $('[data-gorunum]').each(function () { $(this).toggleClass('active', this.dataset.gorunum === gorunum.tur); });
+            $('[data-sutun]').each(function () { $(this).toggleClass('active', +this.dataset.sutun === gorunum.sutun); });
+            $('.sutun-secim').toggleClass('d-none', gorunum.tur !== 'izgara');
+        }
+        function gorunumKaydet() { try { localStorage.setItem('shopGorunum', JSON.stringify(gorunum)); } catch (e) { } }
+        $(document).on('click', '[data-gorunum]', function () { gorunum.tur = this.dataset.gorunum; gorunumKaydet(); gorunumDugmeleri(); listele(); });
+        $(document).on('click', '[data-sutun]', function () { gorunum.sutun = +this.dataset.sutun; gorunumKaydet(); gorunumDugmeleri(); listele(); });
+
+        // Mobilde filtre bölümleri kapalı başlar
+        if (window.innerWidth < 992) {
+            $('.filtre-bolum').removeClass('show');
+            $('.filtre-baslik').addClass('collapsed').attr('aria-expanded', 'false');
+        }
+        gorunumDugmeleri();
         filtreleriCiz();
         listele();
     </script>
