@@ -208,3 +208,11 @@ body[data-layout=horizontal] .page-content { padding-bottom: 1.5rem; }
     .urun-tablo td.text-end { text-align: left !important; padding-top: .35rem; }
     .liste-arac #listeArama { min-width: 0; flex: 1 1 100%; }
 }
+
+/* ---- Ürünler: sol filtre sütunu açılır kapanır ---- */
+.filtre-gizli > .filtre-sutun { display: none; }
+.filtre-gizli > .liste-sutun { flex: 0 0 100%; max-width: 100%; width: 100%; }
+.filtre-ac-kapa { white-space: nowrap; }
+    .filtre-ac-kapa i { font-size: 16px; vertical-align: middle; }
+    .filtre-ac-kapa.active { background: var(--shop-sari); border-color: var(--shop-sari); color: #000; }
+@media (max-width: 575.98px) { .filtre-ac-kapa span { display: none; } }

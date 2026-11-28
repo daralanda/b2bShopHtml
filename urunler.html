@@ -20,7 +20,7 @@
                 <div class="container-fluid">
                     <div class="row">
                         <!-- Filtreler -->
-                        <div class="col-lg-3">
+                        <div class="col-lg-3 filtre-sutun" id="filtreSutun">
                             <!-- Açılır kapanır filtre bölümleri (masaüstünde açık, mobilde kapalı başlar) -->
                             <div class="card filtre-kart">
                                 <div class="card-body">
@@ -41,10 +41,13 @@
                         </div>
 
                         <!-- Liste -->
-                        <div class="col-lg-9">
+                        <div class="col-lg-9 liste-sutun" id="listeSutun">
                             <div class="card">
                                 <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                    <div class="text-muted" id="sonucBilgi"></div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-light filtre-ac-kapa" id="filtreAcKapa" aria-controls="filtreSutun" aria-expanded="true" title="Filtreleri gizle / göster"><i class="bx bx-filter-alt"></i> <span>Filtreleri Gizle</span></button>
+                                        <span class="text-muted" id="sonucBilgi"></span>
+                                    </div>
                                     <div class="d-flex flex-wrap gap-2 align-items-center liste-arac">
                                         <input type="search" id="listeArama" class="form-control form-control-sm" placeholder="Listede ara...">
                                         <select id="siralama" class="form-select form-select-sm" style="width:auto" aria-label="Sıralama">
@@ -153,6 +156,25 @@
         function gorunumKaydet() { try { localStorage.setItem('shopGorunum', JSON.stringify(gorunum)); } catch (e) { } }
         $(document).on('click', '[data-gorunum]', function () { gorunum.tur = this.dataset.gorunum; gorunumKaydet(); gorunumDugmeleri(); listele(); });
         $(document).on('click', '[data-sutun]', function () { gorunum.sutun = +this.dataset.sutun; gorunumKaydet(); gorunumDugmeleri(); listele(); });
+
+        // Sol filtre sütunu açılır kapanır; kapalıyken liste tam genişlik olur.
+        // Tercih masaüstünde hatırlanır; mobilde filtreler gizli başlar.
+        var filtreSatir = document.getElementById('filtreSutun').parentElement;
+        function filtreGoster(acik) {
+            filtreSatir.classList.toggle('filtre-gizli', !acik);
+            var b = document.getElementById('filtreAcKapa');
+            b.setAttribute('aria-expanded', String(acik));
+            b.classList.toggle('active', !acik);
+            b.querySelector('span').textContent = acik ? 'Filtreleri Gizle' : 'Filtreleri Göster';
+        }
+        var filtreAcik = window.innerWidth >= 992;
+        if (filtreAcik) { try { filtreAcik = localStorage.getItem('shopFiltreKapali') !== '1'; } catch (e) { } }
+        filtreGoster(filtreAcik);
+        document.getElementById('filtreAcKapa').addEventListener('click', function () {
+            var acik = filtreSatir.classList.contains('filtre-gizli');
+            filtreGoster(acik);
+            if (window.innerWidth >= 992) { try { localStorage.setItem('shopFiltreKapali', acik ? '0' : '1'); } catch (e) { } }
+        });
 
         // Mobilde filtre bölümleri kapalı başlar
         if (window.innerWidth < 992) {
