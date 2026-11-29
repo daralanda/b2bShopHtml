@@ -1,0 +1,10 @@
+@model MarkaDto
+@{ var adet = ViewData["adet"] as bool? ?? false; }
+<a class="marka-kutu flex-column" href="@Model.Url" title="@Model.Ad">
+    @if (!string.IsNullOrEmpty(Model.Logo))
+    {
+        <img class="marka-logo" src="@Model.Logo" alt="@Model.Ad" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'marka-ad',textContent:this.alt}))">
+    }
+    else { <span class="marka-ad">@Model.Ad</span> }
+    @if (adet) { <small class="text-muted fw-normal mt-1">@Model.UrunSayisi ürün</small> }
+</a>

@@ -1,0 +1,57 @@
+@model CrudModel
+@{
+    ViewData["Title"] = Model.Baslik;
+    var alanlar = Model.Alanlar.ToDictionary(a => a.Ad);
+    string Etiket(string ad) => alanlar.TryGetValue(ad, out var a) ? a.Etiket : ad switch
+    {
+        "CreatedDate" => "Tarih", "IsRead" => "Okundu", "Status" => "Durum", "HitCount" => "Kullanım", "LastLoginDate" => "Son giriş",
+        "Slug" => "Adres", "PageCount" => "Sayfa", "IsActive" => "Aktif", "LogoUrl" => "Logo", _ => ad
+    };
+}
+<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+    <h4 class="mb-sm-0 font-size-18">@Model.Baslik</h4>
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var (metin, url, ikon) in Model.EkIslemler)
+        {
+            <button type="button" class="btn btn-sm btn-outline-dark" data-islem="@url" data-onay="@metin?"><i class="bx @ikon"></i> @metin</button>
+        }
+        @if (Model.Ekle) { <button type="button" class="btn btn-sm btn-dark" style="color:#fbd754" data-modal="@Model.Rota/duzenle"><i class="bx bx-plus"></i> Yeni</button> }
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover align-middle dt-responsive nowrap w-100 y-dt">
+            <thead class="table-light">
+                <tr>
+                    @foreach (var k in Model.ListeKolonlari) { <th>@Etiket(k)</th> }
+                    <th class="text-end no-sort"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Kayitlar)
+                {
+                    var id = CrudModel.Deger(r, "Id");
+                    var okunmamis = CrudModel.Deger(r, "IsRead") is false || CrudModel.Deger(r, "Status") is (byte)0;
+                    <tr class="@(okunmamis ? "fw-semibold" : "")">
+                        @foreach (var k in Model.ListeKolonlari)
+                        {
+                            var v = CrudModel.Deger(r, k);
+                            alanlar.TryGetValue(k, out var a);
+                            if (v is DateTime t) { <td data-order="@t.ToString("yyyyMMddHHmmss")">@t.ToString("dd.MM.yyyy HH:mm")</td> continue; }
+                            <td>
+                                @if ((a?.Tur == "resim" || k == "LogoUrl") && v is string url && url.Length > 0) { <img src="@url" alt="" class="y-kucuk-resim"> }
+                                else if (v is bool b) { <span class="badge @(b ? "bg-success" : "bg-secondary")">@(b ? "Evet" : "Hayır")</span> }
+                                else if (a?.Secenekler != null) { @(a.Secenekler.FirstOrDefault(s => s.Deger == Convert.ToString(v)).Metin ?? Convert.ToString(v)) }
+                                else { @Convert.ToString(v) }
+                            </td>
+                        }
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-soft-primary" data-modal="@Model.Rota/duzenle/@id" title="@(Model.Kaydet ? "Düzenle" : "Görüntüle")"><i class="bx @(Model.Kaydet ? "bx-edit" : "bx-show")"></i></button>
+                            @if (Model.SilVar) { <button type="button" class="btn btn-sm btn-soft-danger" data-sil="@Model.Rota/sil/@id" title="Sil"><i class="bx bx-trash"></i></button> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

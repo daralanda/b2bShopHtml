@@ -1,0 +1,8 @@
+@model List<MarkaDto>
+<h1 class="shop-baslik h4 mt-0">Markalarımız</h1>
+<div class="row g-3">
+    @foreach (var m in Model)
+    {
+        <div class="col-6 col-md-4 col-xl-2"><partial name="_MarkaKutusu" model="m" view-data='new ViewDataDictionary(ViewData) { ["adet"] = true }' /></div>
+    }
+</div>

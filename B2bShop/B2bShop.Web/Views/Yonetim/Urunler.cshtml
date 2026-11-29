@@ -1,0 +1,19 @@
+@{ ViewData["Title"] = "Ürünler"; }
+<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+    <h4 class="mb-sm-0 font-size-18">Ürünler</h4>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filtre">
+        <button type="button" class="btn btn-outline-dark active" data-urun-filtre="">Tümü</button>
+        <button type="button" class="btn btn-outline-dark" data-urun-filtre="gizli">Gizlenenler</button>
+        <button type="button" class="btn btn-outline-dark" data-urun-filtre="gorselsiz">Görselsiz</button>
+        <button type="button" class="btn btn-outline-dark" data-urun-filtre="metasiz">Meta yok</button>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <p class="small text-muted"><i class="bx bx-info-circle"></i> Ürünler b2b'den gelir. Burada vitrine özel ayarlar yapılır: SEO, ek kategoriler, "yeni" işareti, vitrinde gizleme.</p>
+        <!-- Veri /yonetim/urun/veri adresinden JSON olarak gelir (yonetim.js) -->
+        <table class="table table-hover align-middle dt-responsive nowrap w-100" id="urunTablo">
+            <thead class="table-light"><tr><th style="width:56px"></th><th>Ürün</th><th>Kod</th><th>Marka</th><th>Kategori</th><th>Durum</th><th class="text-end"></th></tr></thead>
+        </table>
+    </div>
+</div>

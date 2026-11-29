@@ -1,0 +1,29 @@
+@inject B2bShop.Infrastructure.Service.IcerikService.IIcerikService Icerik
+@inject B2bShop.Infrastructure.Service.KatalogService.IKatalogService Katalog
+@* Üst bant (siyah): solda USD / EUR alış-satış kurları (b2b'den), sağda sosyal medya *@
+@{
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var kurlar = Katalog.Kurlar();
+    var sosyal = Icerik.SosyalMedya();
+}
+<div class="ust-bant" role="complementary" aria-label="Döviz kurları ve sosyal medya">
+    <div class="container-fluid d-flex align-items-center justify-content-between gap-2">
+        <div class="ust-bant-kur">
+            @foreach (var k in kurlar)
+            {
+                var ikon = k.CurrencyCode == "USD" ? "bx-dollar" : "bx-euro";
+                <span class="kur" title="@k.TransactionDate.ToString("dd.MM.yyyy") tarihli kur">
+                    <i class="bx @ikon"></i><b>@k.CurrencyCode</b>
+                    @* Alış ve satış aynı yerde sırayla değişir (CSS animasyonu, 3 sn) *@
+                    <span class="kur-degisen" aria-label="Alış @k.Buying.ToString("N4", tr), Satış @k.Selling.ToString("N4", tr)">
+                        <span class="kur-alis">Alış <span class="deger">@k.Buying.ToString("N4", tr)</span></span>
+                        <span class="kur-satis">Satış <span class="deger">@k.Selling.ToString("N4", tr)</span></span>
+                    </span>
+                </span>
+            }
+        </div>
+        <div class="ust-bant-sosyal">
+            @foreach (var s in sosyal) { <a href="@s.Url" aria-label="@s.Platform" title="@s.Platform" target="_blank" rel="noopener"><i class="bx @s.Icon"></i></a> }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,991 @@
+/* Tema (app.min.css) üzerine yapılan proje özel düzeltmeler. app.min.css'ten sonra yüklenmelidir. */
+
+/* Tema 380px altında .navbar-brand-box'ı tamamen gizliyor; logoyu küçültüp 300px'e kadar sığacak şekilde görünür tut. */
+@media (max-width: 380px) {
+    .navbar-brand-box {
+        display: block;
+        padding: 0 .25rem;
+    }
+
+        .navbar-brand-box .logo-sm img {
+            height: 18px;
+        }
+
+    #page-topbar .navbar-header {
+        padding: 0 .5rem 0 0;
+    }
+
+        /* Hamburger butonundaki Bootstrap .px-3 !important kullandığı için burada da gerekli. */
+        #page-topbar .navbar-header > .d-flex:first-child > .btn,
+        #page-header-cart-dropdown,
+        #page-header-user-dropdown {
+            padding-left: .5rem !important;
+            padding-right: .5rem !important;
+        }
+
+    #page-header-user-dropdown {
+        display: inline-flex;
+        align-items: center;
+    }
+
+        #page-header-user-dropdown > span {
+            max-width: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+}
+
+/* Ürün detayı modalı: mobilde birim/fiyat tablosundaki yazılar alt satıra kaymasın. */
+@media (max-width: 575.98px) {
+    .bs-example-modal-xl .modal-body {
+        padding: .5rem;
+    }
+
+        .bs-example-modal-xl .modal-body > .card > .card-body {
+            padding: .75rem;
+        }
+
+    .bs-example-modal-xl .table-responsive > .table {
+        font-size: .75rem;
+    }
+
+        .bs-example-modal-xl .table-responsive > .table > :not(caption) > * > * {
+            padding: .4rem .25rem;
+            white-space: nowrap;
+        }
+}
+
+/* Ürün detayı modalı: küçük resimler büyük resmin altında yatay şerit (sığmazsa yatay kayar). */
+.product-detai-imgs .product-thumbs {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: .5rem;
+    overflow-x: auto;
+    margin-top: .75rem;
+    padding-bottom: .25rem;
+}
+
+    .product-detai-imgs .product-thumbs .nav-link {
+        flex: 0 0 72px;
+        width: 72px;
+        height: 72px;
+        margin: 0;
+        padding: .25rem;
+        border: 1px solid var(--bs-border-color, #eff2f7);
+    }
+
+        .product-detai-imgs .product-thumbs .nav-link.active {
+            border-color: #fbd754;
+        }
+
+        .product-detai-imgs .product-thumbs .nav-link img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+@media (max-width: 575.98px) {
+    .product-detai-imgs .product-thumbs .nav-link {
+        flex-basis: 60px;
+        width: 60px;
+        height: 60px;
+    }
+}
+
+/* Ürün detayı modalı: birim tablosu yazıları "İndirimli Fiyat" satırıyla aynı (h4: boyut ve kalınlık). */
+.bs-example-modal-xl .urun-birim-tablo > :not(caption) > * > * {
+    font-size: 1.21875rem;
+    font-weight: 500;
+    vertical-align: middle;
+}
+
+/* Ürün kartı iskonto rozeti: 48px'lik daire "5+25+25" gibi çoklu oranlara sığmıyor; içeriğe göre büyüyen dikdörtgen yap.
+   .rounded-circle, .font-size-11 ve .bg-danger !important kullandığı için burada da gerekli. */
+.product-ribbon.avatar-sm {
+    width: auto;
+    height: auto;
+    top: .5rem;
+    right: .5rem;
+}
+
+.product-ribbon .avatar-title {
+    border-radius: .25rem !important;
+    padding: .25rem .5rem;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    letter-spacing: .02em;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+
+    /* Temanın açık kırmızısı (#f46a6a) beyaz yazıyla ~2.9:1 kontrast veriyor; ~5:1 için koyulaştır. */
+    .product-ribbon .avatar-title.bg-danger {
+        background-color: #d32f2f !important;
+    }
+
+/* Ürün listesi (tablo) görünümündeki İskonto kolonunun rozeti; kart rozetiyle aynı görünüm. */
+.discount-badge {
+    display: inline-block;
+    padding: .2rem .45rem;
+    border-radius: .25rem;
+    background-color: #d32f2f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+/* Ürünler / Kampanyalı Ürünler: mobilde liste görünümü kapalı (JS her zaman grid çizer); görünüm butonlarını gizle. */
+@media (max-width: 767.98px) {
+    div:has(> .btn-group > #btn-list) {
+        display: none;
+    }
+}
+
+/* Ürün detayı modalı: indirimli fiyatın altındaki marka logosu. */
+.product-brand-logo {
+    margin: .25rem 0 .5rem;
+}
+
+    .product-brand-logo img {
+        max-height: 48px;
+        max-width: 160px;
+        object-fit: contain;
+    }
+
+/* Sabit, açılır kapanır footer (TCMB döviz kurları). Tema footer'ı 60px sabit ve sayfanın altına yapışık;
+   burada ekranın altına sabitlenir. İçeriğin footer altında kalmaması için Main.js footer yüksekliğini
+   --site-footer-height olarak yazar. z-index: açılır menülerin (1000) ve üst barın (1002) altında kalır. */
+.footer.site-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    padding: 0;
+    z-index: 999;
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, .08);
+}
+
+body[data-layout=horizontal] .page-content {
+    padding-bottom: calc(var(--site-footer-height, 60px) + 1rem);
+}
+
+.site-footer-toggle {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .2rem .75rem;
+    border: 0;
+    border-radius: .375rem .375rem 0 0;
+    background-color: var(--bs-footer-bg);
+    color: var(--bs-footer-color);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, .08);
+}
+
+    .site-footer-toggle:hover,
+    .site-footer-toggle:focus-visible {
+        color: var(--bs-primary);
+    }
+
+.site-footer-chevron {
+    transition: transform .2s;
+}
+
+.site-footer.collapsed .site-footer-chevron {
+    transform: rotate(180deg);
+}
+
+.site-footer-content {
+    padding: .5rem 0;
+}
+
+.site-footer.collapsed .site-footer-content {
+    display: none;
+}
+
+/* Solda telif, sağda döviz kurları */
+.site-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem 1.5rem;
+}
+
+.site-footer-copy {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.site-footer-rates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .25rem 1.5rem;
+    margin-left: auto;
+    font-size: 13px;
+}
+
+.site-footer-rate {
+    white-space: nowrap;
+}
+
+    .site-footer-rate .rate-code {
+        display: inline-block;
+        min-width: 2.5rem;
+        font-weight: 700;
+        color: var(--bs-body-color);
+    }
+
+    .site-footer-rate .rate-value {
+        font-weight: 600;
+        color: var(--bs-body-color);
+        margin-right: .5rem;
+    }
+
+.site-footer-meta {
+    font-size: 12px;
+}
+
+/* ==========================================================================
+   HEADER ÜRÜN ARAMASI (HeaderSearch.js)
+   Logo sağında input + birleşik arama düğmesi; altında modal benzeri panel.
+   ========================================================================== */
+.header-arama {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: .5rem;
+}
+
+.header-arama-form {
+    position: relative;
+    width: 100%;
+}
+
+    .header-arama-form .form-control {
+        height: 40px;
+        border: 1px solid #ced4da;
+        border-right: 0;
+        box-shadow: none;
+    }
+
+        .header-arama-form .form-control:focus {
+            border-color: #adb5bd;
+        }
+
+        .header-arama-form .form-control::-webkit-search-cancel-button {
+            cursor: pointer;
+        }
+
+.header-arama-btn {
+    height: 40px;
+    padding: 0 .9rem;
+    background: #fbd754;
+    border-color: #fbd754;
+    color: #000;
+    font-size: 18px;
+    line-height: 1;
+}
+
+    .header-arama-btn:hover,
+    .header-arama-btn:focus {
+        background: #f5c928;
+        border-color: #f5c928;
+        color: #000;
+    }
+
+.header-arama-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: max(100%, 520px);
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #495057);
+    border-radius: .5rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .25);
+    z-index: 1005;
+}
+
+body.header-arama-acik .header-arama-panel {
+    display: block;
+}
+
+/* Sayfayı karartan perde: header'ın (z-index 1002) altında, içeriğin üstünde */
+.header-arama-perde {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .4);
+    z-index: 1001;
+}
+
+body.header-arama-acik .header-arama-perde {
+    display: block;
+}
+
+.header-arama-baslik {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .75rem 1rem .5rem;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--bs-secondary-color, #74788d);
+}
+
+    .header-arama-baslik .btn-link {
+        padding: 0;
+        font-size: 12px;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+.header-arama-oge {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    padding: .5rem 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .header-arama-oge:hover,
+    .header-arama-oge.aktif {
+        background: var(--bs-tertiary-bg, #f3f3f9);
+    }
+
+    .header-arama-oge > i {
+        font-size: 18px;
+        color: var(--bs-secondary-color, #74788d);
+    }
+
+.header-arama-oge-metin {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+    .header-arama-oge-metin .ad {
+        display: block;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .header-arama-oge-metin .kod {
+        font-size: 12px;
+        color: var(--bs-secondary-color, #74788d);
+    }
+
+.header-arama-oge img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex: 0 0 40px;
+    background: #fff;
+    border-radius: .25rem;
+}
+
+.header-arama-sil {
+    flex: 0 0 auto;
+    padding: 0 .25rem;
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color, #74788d);
+    font-size: 18px;
+    line-height: 1;
+}
+
+    .header-arama-sil:hover {
+        color: #f46a6a;
+    }
+
+.header-arama-bos {
+    padding: 1rem;
+    color: var(--bs-secondary-color, #74788d);
+    text-align: center;
+}
+
+.header-arama-tumu {
+    display: block;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--bs-border-color, #eff2f7);
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Mobil: arama kutusu header altında tam genişlik açılır (düğmeyle) */
+@media (max-width: 767.98px) {
+    .header-arama {
+        display: none;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        max-width: none;
+        margin: 0;
+        padding: .75rem;
+        background: var(--bs-header-bg, #2a3042);
+        z-index: 1003;
+    }
+
+    body.header-arama-mobil .header-arama {
+        display: flex;
+    }
+
+    .header-arama-panel {
+        width: 100%;
+        max-height: calc(100vh - 150px);
+    }
+}
+
+/* Ürün listeleri (Ürünler / Kampanyalı / Son Eklenen) liste görünümü: ayarlanabilir sütun genişlikleri (Product.js) */
+.urun-liste { table-layout: fixed; width: 100%; }
+.urun-liste td { overflow-wrap: anywhere; }
+.urun-liste thead th { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.urun-liste .sutun-tutamak { position: absolute; top: 0; right: 0; bottom: 0; width: 7px; cursor: col-resize; user-select: none; }
+.urun-liste .sutun-tutamak:hover, .sutun-boyutlandiriliyor .urun-liste .sutun-tutamak:active { background: rgba(0, 0, 0, .15); }
+body.sutun-boyutlandiriliyor { cursor: col-resize; user-select: none; }
+
+/* Ana sayfa bölüm başlıkları: "Tümünü gör" bağlantısı */
+.section-title-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0; /* "~" ile başlık arası temanın kendi boşluğu */
+}
+
+    .section-title-link .tumunu-gor {
+        margin-left: auto; /* başlık solda, "Tümünü gör" en sağda (temadaki "~" de bir esnek öğe) */
+        padding-left: 1rem;
+        font-size: .875rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+/* Ürün kartı adet fiyatı notu: tek satır (uzunsa "..."), notu olmayan kartlarda da aynı yeri tutar (UrunFiyat.kartFiyatHTML) */
+.urun-adet-notu {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Ana sayfa ürün kaydırıcıları: tüm kartlar en uzun kart kadar ve eşit yükseklikte */
+#newProducts .owl-stage,
+#saleProducts .owl-stage {
+    display: flex;
+}
+
+#newProducts .owl-item,
+#saleProducts .owl-item {
+    display: flex;
+}
+
+    #newProducts .owl-item > .product-card,
+    #saleProducts .owl-item > .product-card {
+        width: 100%;
+    }
+
+    #newProducts .product-card .card-body,
+    #saleProducts .product-card .card-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+        #newProducts .product-card .card-body > .mt-3,
+        #saleProducts .product-card .card-body > .mt-3 {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+        }
+
+            /* "Ekle" düğmesi her kartta en altta hizalanır */
+            #newProducts .product-card .card-body > .mt-3 > .btn,
+            #saleProducts .product-card .card-body > .mt-3 > .btn {
+                margin-top: auto !important;
+            }
+
+            #newProducts .product-card .card-body > .mt-3 > .urun-adet-notu,
+            #saleProducts .product-card .card-body > .mt-3 > .urun-adet-notu {
+                margin-bottom: .5rem;
+            }
+
+/* ==========================================================================
+   SEPETİM (/sepetim) — her ürün satırı bir kart (Cart.js satır sınıfları)
+   Masaüstü: [görsel] solda, üstte ad + birim, altında Fiyat | Miktar | Toplam yan yana (etiketler üstte), [sil] sağda
+   Mobil:    [görsel | ad + birim | sil]  altında Fiyat, Miktar, Toplam (etiket solda, değer sağda)
+   ========================================================================== */
+.sepet-tablo thead {
+    display: none;
+}
+
+.sepet-tablo,
+.sepet-tablo tbody {
+    display: block;
+    width: 100%;
+}
+
+    .sepet-tablo tr.sepet-satir {
+        display: grid;
+        grid-template-columns: 72px repeat(3, minmax(0, 1fr)) 32px;
+        grid-template-areas:
+            "gorsel bilgi bilgi bilgi sil"
+            "gorsel fiyat adet toplam sil";
+        align-items: center;
+        column-gap: 1rem;
+        row-gap: .5rem;
+        margin-bottom: .75rem;
+        padding: .75rem 1rem;
+        background: var(--bs-body-bg, #fff);
+        border: 1px solid var(--bs-border-color, #eff2f7);
+        border-radius: .5rem;
+        box-shadow: 0 1px 3px rgba(18, 38, 63, .06);
+        transition: box-shadow .15s ease-in-out;
+    }
+
+        .sepet-tablo tr.sepet-satir:hover {
+            box-shadow: 0 .25rem .75rem rgba(18, 38, 63, .1);
+        }
+
+        .sepet-tablo tr.sepet-satir:last-child {
+            margin-bottom: 0;
+        }
+
+        .sepet-tablo tr.sepet-satir > td {
+            display: block;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            white-space: normal;
+        }
+
+    .sepet-tablo .sepet-gorsel {
+        grid-area: gorsel;
+        align-self: start;
+    }
+
+        .sepet-tablo .sepet-gorsel img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            border-radius: .25rem;
+        }
+
+    .sepet-tablo .sepet-bilgi {
+        grid-area: bilgi;
+        min-width: 0;
+    }
+
+        /* Ürün adı kesilmesin, sığmazsa alta geçsin */
+        .sepet-tablo .sepet-bilgi h5 {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            margin-bottom: .25rem;
+        }
+
+            .sepet-tablo .sepet-bilgi h5 a {
+                cursor: pointer;
+            }
+
+    .sepet-tablo .sepet-fiyat {
+        grid-area: fiyat;
+    }
+
+    .sepet-tablo .sepet-adet {
+        grid-area: adet;
+    }
+
+    .sepet-tablo .sepet-toplam {
+        grid-area: toplam;
+        font-weight: 600;
+    }
+
+    .sepet-tablo .sepet-sil {
+        grid-area: sil;
+        align-self: start;
+        text-align: end;
+    }
+
+        .sepet-tablo .sepet-sil a {
+            cursor: pointer;
+        }
+
+    /* Masaüstü: Fiyat / Miktar / Toplam etiketi değerin üstünde küçük yazı */
+    .sepet-tablo tr.sepet-satir > td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: .15rem;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--bs-secondary-color, #74788d);
+    }
+
+    .sepet-tablo .sepet-adet-kutu {
+        margin-right: 0 !important;
+    }
+
+@media (max-width: 767.98px) {
+    .sepet-tablo tr.sepet-satir {
+        grid-template-columns: 56px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "gorsel bilgi sil"
+            "fiyat fiyat fiyat"
+            "adet adet adet"
+            "toplam toplam toplam";
+        align-items: start;
+        column-gap: .75rem;
+        padding: .75rem;
+    }
+
+    .sepet-tablo .sepet-gorsel img {
+        width: 56px;
+        height: 56px;
+    }
+
+    /* Mobil: etiket solda, değer sağda */
+    .sepet-tablo tr.sepet-satir > td[data-label] {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+        .sepet-tablo tr.sepet-satir > td[data-label]::before {
+            display: inline;
+            margin-bottom: 0;
+            font-size: inherit;
+        }
+
+    .sepet-odeme-btn {
+        display: block;
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
+   MARKALAR (/markalar) — marka kartları (Brands.js)
+   ========================================================================== */
+.marka-kart {
+    border: 1px solid var(--bs-border-color, #eff2f7);
+    border-radius: .5rem;
+    box-shadow: 0 1px 3px rgba(18, 38, 63, .06);
+    transition: box-shadow .15s ease-in-out, transform .15s ease-in-out, border-color .15s ease-in-out;
+    text-decoration: none;
+}
+
+    .marka-kart:hover,
+    .marka-kart:focus-visible {
+        border-color: #fbd754;
+        box-shadow: 0 .5rem 1.25rem rgba(18, 38, 63, .12);
+        transform: translateY(-2px);
+    }
+
+    .marka-kart .card-body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: .5rem;
+    }
+
+.marka-kart-gorsel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 90px;
+}
+
+    .marka-kart-gorsel img {
+        max-width: 100%;
+        max-height: 90px;
+        object-fit: contain;
+    }
+
+.marka-kart-harf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--bs-tertiary-bg, #f3f3f9);
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.marka-kart-ad {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.marka-kart-sayi {
+    font-size: 12px;
+    color: var(--bs-secondary-color, #74788d);
+}
+
+/* Ürün detay penceresi: birim / fiyat tablosu ve sepete ekle */
+.urun-birim-tablo .birim-sepet { flex-wrap: nowrap; min-width: 130px; max-width: 170px; margin: 0 auto; }
+.urun-birim-tablo .birim-sepet input { min-width: 0; }
+@media (max-width: 575.98px) {
+    /* Mobilde her birim satırı kart olur: başlık solda, değer sağda */
+    .bs-example-modal-xl .urun-birim-tablo thead { display: none; }
+    .bs-example-modal-xl .urun-birim-tablo,
+    .bs-example-modal-xl .urun-birim-tablo tbody,
+    .bs-example-modal-xl .urun-birim-tablo tr,
+    .bs-example-modal-xl .urun-birim-tablo td { display: block; width: 100%; }
+    .bs-example-modal-xl .urun-birim-tablo { border: 0; }
+    .bs-example-modal-xl .urun-birim-tablo tr { border: 1px solid var(--bs-border-color, #dee2e6); border-radius: .5rem; margin-bottom: .5rem; padding: .25rem .5rem; }
+    .bs-example-modal-xl .urun-birim-tablo > :not(caption) > * > * {
+        display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+        border: 0; padding: .35rem 0; font-size: 1rem; text-align: right;
+    }
+    .bs-example-modal-xl .urun-birim-tablo td::before { content: attr(data-label); font-weight: 400; color: var(--bs-secondary-color, #74788d); text-align: left; }
+    .bs-example-modal-xl .urun-birim-tablo td.birim-sepet-bos { display: none; }
+    .bs-example-modal-xl .urun-birim-tablo .birim-sepet { margin: 0; max-width: 180px; }
+    .bs-example-modal-xl .table-responsive { overflow-x: visible; }
+}
+/* Fiyat tablosunda metinler tek satır: başlık ve hücreler alt satıra kaymaz (sığmazsa tablo yatay kayar) */
+.bs-example-modal-xl .urun-birim-tablo th,
+.bs-example-modal-xl .urun-birim-tablo td,
+.bs-example-modal-xl .urun-birim-tablo td::before { white-space: nowrap; }
+@media (max-width: 575.98px) {
+    /* Mobil fiyat kartları: belirgin kenar, renk ve iç boşluk */
+    .bs-example-modal-xl .urun-birim-tablo tr {
+        border: 2px solid rgb(251 215 84);
+        border-radius: .6rem;
+        padding: .75rem 1rem;
+        margin-bottom: .75rem;
+        background-color: #fffbea;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+    }
+    .bs-example-modal-xl .urun-birim-tablo > :not(caption) > * > * { background-color: transparent; padding: .45rem 0; }
+    .bs-example-modal-xl .urun-birim-tablo td + td { border-top: 1px dashed rgba(0, 0, 0, .12); }
+    /* Varsayılan birim (sepete eklenebilen): kırmızı kart */
+    .bs-example-modal-xl .urun-birim-tablo tr.red-row { border-color: #c00000; background-color: red; }
+    .bs-example-modal-xl .urun-birim-tablo tr.red-row td::before { color: rgba(255, 255, 255, .85); }
+    .bs-example-modal-xl .urun-birim-tablo tr.red-row td + td { border-top-color: rgba(255, 255, 255, .35); }
+}
+
+/* Mobil üst çubuk: logo küçülür, hamburger / arama / sepet / kullanıcı ikonları üst üste binmeden yan yana durur */
+@media (max-width: 767.98px) {
+    #page-topbar .navbar-header { flex-wrap: nowrap; gap: .25rem; padding-right: .25rem; }
+    #page-topbar .navbar-header > .d-flex { flex-shrink: 0; align-items: center; }
+    #page-topbar .navbar-header > .d-flex:first-child { flex: 1 1 auto; min-width: 0; }
+    #page-topbar .navbar-brand-box { width: auto; padding: 0 .35rem; flex-shrink: 1; min-width: 0; }
+    #page-topbar .navbar-brand-box img { height: auto !important; max-height: 28px; max-width: 100%; }
+    #page-topbar .header-item { padding-left: .45rem !important; padding-right: .45rem !important; }
+    #page-topbar .navbar-header > .d-flex:first-child > .btn { padding-left: .5rem !important; padding-right: .5rem !important; flex-shrink: 0; }
+    #page-header-cart-dropdown .badge { right: .1rem; }
+}
+@media (max-width: 359.98px) {
+    #page-topbar .navbar-brand-box img { max-height: 22px; }
+    #page-topbar .header-item { padding-left: .3rem !important; padding-right: .3rem !important; }
+}
+
+/* Ödeme Bilgileri (/odeme): ödeme yöntemi seçimi ve banka hesabı kartları */
+.odeme-yontemleri { display: flex; gap: .5rem; flex-wrap: nowrap; }
+.odeme-yontemleri .nav-item { flex: 1 1 0; min-width: 0; }
+.odeme-yontemleri .nav-link {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+    height: 100%; padding: .75rem .4rem; text-align: center;
+    border: 2px solid var(--bs-border-color, #e9e9ef); border-radius: .6rem; color: var(--bs-body-color, #495057); background: #fff;
+}
+.odeme-yontemleri .nav-link i { font-size: 1.9rem; line-height: 1; color: #74788d; }
+.odeme-yontemleri .odeme-baslik { font-weight: 600; font-size: .9rem; line-height: 1.2; }
+.odeme-yontemleri .odeme-alt { font-size: .75rem; color: #74788d; }
+.odeme-yontemleri .nav-link:hover { border-color: rgb(251 215 84); }
+.odeme-yontemleri .nav-link.active { border-color: rgb(251 215 84); background: #fffbea; color: #000; }
+.odeme-yontemleri .nav-link.active i { color: #000; }
+@media (max-width: 575.98px) {
+    .odeme-yontemleri .nav-link { padding: .6rem .25rem; }
+    .odeme-yontemleri .nav-link i { font-size: 1.6rem; }
+    .odeme-yontemleri .odeme-baslik { font-size: .8rem; }
+}
+.odeme-aciklama { display: flex; gap: .6rem; align-items: flex-start; }
+.odeme-aciklama > i { font-size: 1.4rem; color: #74788d; flex-shrink: 0; }
+
+.banka-kart { border: 1px solid var(--bs-border-color, #e9e9ef); border-radius: .6rem; padding: .85rem 1rem; background: #fff; }
+.banka-kart-ust { display: flex; align-items: center; gap: .6rem; font-weight: 600; margin-bottom: .5rem; padding-bottom: .5rem; border-bottom: 1px solid var(--bs-border-color, #e9e9ef); }
+.banka-kart-ust img { height: 22px; max-width: 90px; object-fit: contain; }
+.banka-kart-ust > i { font-size: 1.3rem; }
+.banka-satir { display: flex; justify-content: space-between; gap: .75rem; padding: .2rem 0; font-size: .875rem; }
+.banka-satir span { color: #74788d; flex-shrink: 0; }
+.banka-satir b { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.banka-iban { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; padding: .5rem .6rem; background: #f8f9fa; border-radius: .4rem; }
+.banka-iban code { flex: 1 1 auto; min-width: 0; color: #000; font-size: .9rem; letter-spacing: .02em; white-space: normal; overflow-wrap: anywhere; }
+/* IBAN tek satır: yazı boyu kutunun genişliğine göre küçülür (32 karakter ≈ 19.5em tek aralıklı yazı) */
+.banka-iban { container-type: inline-size; padding: .45rem .5rem; gap: .35rem; }
+.banka-iban code {
+    white-space: nowrap; overflow: hidden; text-overflow: clip; overflow-wrap: normal; letter-spacing: 0;
+    font-size: min(.95rem, calc((100cqi - 2.6rem) / 19.6));
+}
+.banka-iban .btn { flex-shrink: 0; padding: .15rem .4rem; }
+/* IBAN kutusu tam genişlik (kopyala düğmesi başlık satırında); dokununca da kopyalar */
+.banka-iban { cursor: pointer; }
+.banka-iban code { font-size: min(1rem, calc((100cqi - 1.1rem) / 19.6)); }
+.banka-kart-ust .banka-kopyala { padding: .15rem .5rem; font-weight: 500; }
+@media (max-width: 575.98px) {
+    .checkout-tabs .card-body { padding: .85rem; }
+    .banka-kart { padding: .7rem .6rem; }
+}
+
+/* Ortak adet kutusu: [−] [adet] [+] (+ sepete ekle) tek satırda — ürün detayı, ürün listesi, sepet */
+.adet-kutu { flex-wrap: nowrap; width: auto; display: inline-flex; vertical-align: middle; }
+.adet-kutu > .adet-azalt,
+.adet-kutu > .adet-artir {
+    flex: 0 0 auto; width: 2rem; padding-left: 0; padding-right: 0;
+    background: #f3f3f9; border: 1px solid var(--bs-border-color, #ced4da); color: #000; font-weight: 600; line-height: 1;
+}
+.adet-kutu > .adet-azalt:hover, .adet-kutu > .adet-artir:hover { background: rgb(251 215 84); }
+.adet-kutu > input { flex: 0 0 3.4rem; width: 3.4rem; min-width: 0; padding-left: .2rem; padding-right: .2rem; -moz-appearance: textfield; }
+.adet-kutu > input::-webkit-outer-spin-button,
+.adet-kutu > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.adet-kutu > .btn-logo-2 { flex: 0 0 auto; }
+.urun-birim-tablo .birim-sepet { display: inline-block; min-width: 0; max-width: none; }
+@media (max-width: 575.98px) {
+    /* Ürün detayı mobil kart: "Sepete Ekle" etiketi ile kutu aynı satırda */
+    .bs-example-modal-xl .urun-birim-tablo td.birim-sepet-hucre { flex-wrap: nowrap; }
+    .bs-example-modal-xl .urun-birim-tablo td.birim-sepet-hucre::before { flex-shrink: 1; min-width: 0; }
+    .bs-example-modal-xl .urun-birim-tablo .birim-sepet { flex-shrink: 0; }
+}
+/* Adet kutusu −/+ düğmeleri: sitenin ana sarı rengi (logo rengi), üzerine gelince koyulaşır */
+.adet-kutu > .adet-azalt,
+.adet-kutu > .adet-artir { background: rgb(251 215 84); border-color: rgb(251 215 84); color: #000; }
+.adet-kutu > .adet-azalt:hover, .adet-kutu > .adet-artir:hover,
+.adet-kutu > .adet-azalt:focus, .adet-kutu > .adet-artir:focus { background: rgb(240 196 40); border-color: rgb(240 196 40); color: #000; }
+
+/* Sepet — masaüstünde (≥992px) klasik tablo görünümü; daha dar ekranlarda yukarıdaki kart düzeni geçerli */
+@media (min-width: 992px) {
+    .sepet-tablo { display: table; }
+    .sepet-tablo thead { display: table-header-group; }
+    .sepet-tablo tbody { display: table-row-group; }
+    .sepet-tablo tr.sepet-satir {
+        display: table-row;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+        .sepet-tablo tr.sepet-satir:hover { box-shadow: none; }
+        .sepet-tablo tr.sepet-satir > td {
+            display: table-cell;
+            padding: .75rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--bs-border-color, #eff2f7);
+        }
+        .sepet-tablo tr.sepet-satir > td[data-label]::before { content: none; }
+    .sepet-tablo .sepet-gorsel { width: 88px; }
+    .sepet-tablo .sepet-toplam { white-space: nowrap; }
+    .sepet-tablo .sepet-sil { width: 40px; }
+}
+
+/* Sepet fiyatları daha büyük */
+.sepet-tablo .sepet-fiyat .product-price,
+.sepet-tablo .sepet-toplam .product-line-price { font-size: 16px; font-weight: 600; }
+.sepet-tablo .sepet-fiyat del { font-size: 13px; }
+
+/* Üst menü — masaüstünde (≥992px) sığmayınca yatay kayar; sol/sağ oklar Main.js ile görünür.
+   Kayan kap alt menüleri kırpmasın diye alt menüler position:fixed ile açılır (konumu Main.js verir). */
+@media (min-width: 992px) {
+    .topnav .topnav-menu { position: relative; }
+    .topnav #topnav-menu-content { min-width: 0; width: 100%; }
+    .topnav #topnav-menu-content > .navbar-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        width: 100%;
+    }
+        .topnav #topnav-menu-content > .navbar-nav::-webkit-scrollbar { display: none; }
+        .topnav #topnav-menu-content > .navbar-nav > .nav-item { flex: 0 0 auto; }
+            .topnav #topnav-menu-content > .navbar-nav > .nav-item > .nav-link { white-space: nowrap; }
+            .topnav #topnav-menu-content > .navbar-nav > .nav-item > .dropdown-menu { position: fixed; margin-top: 0; }
+    .menu-kaydir {
+        display: none;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 2;
+        width: 32px;
+        border: 0;
+        padding: 0;
+        color: #000;
+        background: #fbd754;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+    }
+        .menu-kaydir:hover { background: #f5c928; }
+        .menu-kaydir.sol { left: 0; box-shadow: 4px 0 6px rgba(0,0,0,.08); }
+        .menu-kaydir.sag { right: 0; box-shadow: -4px 0 6px rgba(0,0,0,.08); }
+        .menu-kaydir.gorunur { display: flex; align-items: center; justify-content: center; }
+}
+
+/* Üst menü öğeleri arasındaki boşluk daha dar (masaüstü) */
+@media (min-width: 992px) {
+    .topnav #topnav-menu-content > .navbar-nav > .nav-item > .nav-link {
+        padding-left: .6rem;
+        padding-right: .6rem;
+    }
+}
+
+/* Üst footer (_Layout): logo + adres ve 3 grup sayfa bağlantısı. Alt footer sabit döviz/copyright çubuğudur. */
+.ust-footer {
+    margin-top: 1.5rem;
+    padding: 2.5rem 0 1.5rem;
+    background: var(--bs-body-bg, #fff);
+    border-top: 1px solid var(--bs-border-color, #eff2f7);
+}
+.ust-footer-baslik {
+    color: #d1403f;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+.ust-footer-liste li { margin-bottom: .55rem; }
+.ust-footer-liste a { color: var(--bs-body-color, #495057); font-size: 13px; }
+    .ust-footer-liste a:hover { color: #d1403f; text-decoration: underline; }
+.ust-footer-adres { font-size: 13px; color: var(--bs-secondary-color, #74788d); }
+    .ust-footer-adres p { margin-bottom: .35rem; }
+.icerik-sayfa img { max-width: 100%; height: auto; }
+
+/* Alt footer sabit değil: üst footer gibi sayfanın sonunda akışta durur */
+.footer.site-footer {
+    position: static;
+    box-shadow: none;
+    border-top: 1px solid var(--bs-border-color, #eff2f7);
+}
+body[data-layout=horizontal] .page-content {
+    padding-bottom: 1.5rem;
+}

@@ -1,1 +1,8 @@
 KARE202643.pdf
+**/appsettings.Local.json
+**/bin/
+**/obj/
+**/App_Data/
+.vs/
+~$*
+**/wwwroot/uploads/

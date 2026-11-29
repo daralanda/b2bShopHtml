@@ -1,0 +1,24 @@
+@* Güvenlik kodu (captcha) alanı: iletişim ve bayilik formlarında *@
+@{ var t = ViewData["KodBelirtec"] as string ?? ""; }
+<div class="col-12">
+    <label class="form-label" for="gKod">Güvenlik kodu *</label>
+    <div class="d-flex flex-wrap align-items-center justify-content-start gap-2 guvenlik-kodu">
+        <img src="/guvenlik-kodu?t=@Uri.EscapeDataString(t)" alt="Güvenlik kodu" width="160" height="50" class="rounded border" data-kod-gorsel>
+        <button type="button" class="btn btn-light" data-kod-yenile title="Yeni kod" aria-label="Yeni güvenlik kodu"><i class="bx bx-revision"></i></button>
+        <input type="hidden" name="kodBelirtec" value="@t" data-kod-belirtec>
+        <input id="gKod" name="kod" class="form-control" style="max-width:160px" required maxlength="5" autocomplete="off" inputmode="text" placeholder="Kodu yazın">
+    </div>
+    <div class="form-text">Görseldeki 5 karakteri yazın (büyük/küçük harf fark etmez).</div>
+</div>
+<script>
+    (function () {
+        var b = document.currentScript.previousElementSibling;
+        b.querySelector('[data-kod-yenile]').addEventListener('click', function () {
+            fetch('/guvenlik-kodu?yeni=1', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+                b.querySelector('[data-kod-belirtec]').value = j.t;
+                b.querySelector('[data-kod-gorsel]').src = '/guvenlik-kodu?t=' + encodeURIComponent(j.t);
+                b.querySelector('#gKod').value = '';
+            });
+        });
+    })();
+</script>

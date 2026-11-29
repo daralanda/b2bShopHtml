@@ -1,0 +1,30 @@
+@model BasvuruModel
+@{ var f = Model.Form; }
+<div class="card">
+    <div class="card-body">
+        <h1 class="h4 mb-1">Bayilik Başvurusu</h1>
+        <p class="text-muted mb-4">Bayimiz olarak B2B portalımızdan güncel fiyat, stok ve sipariş işlemlerine ulaşabilirsiniz. Başvurunuz onaylandığında giriş bilgileriniz iletilir.</p>
+        @if (Model.Sonuc != null) { <div class="alert @(Model.Basarili ? "alert-success" : "alert-danger")">@Model.Sonuc</div> }
+        <form method="post" action="/bayi-basvurusu">
+            @Html.AntiForgeryToken()
+            <input type="text" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="bFirma">Firma Ünvanı *</label><input id="bFirma" name="CompanyName" value="@f.CompanyName" class="form-control" required maxlength="200"></div>
+                <div class="col-md-3"><label class="form-label" for="bVd">Vergi Dairesi</label><input id="bVd" name="TaxOffice" value="@f.TaxOffice" class="form-control" maxlength="100"></div>
+                <div class="col-md-3"><label class="form-label" for="bVn">Vergi No</label><input id="bVn" name="TaxNumber" value="@f.TaxNumber" class="form-control" maxlength="20"></div>
+                <div class="col-md-6"><label class="form-label" for="bYetkili">Yetkili Ad Soyad *</label><input id="bYetkili" name="ContactName" value="@f.ContactName" class="form-control" required maxlength="150"></div>
+                <div class="col-md-3"><label class="form-label" for="bEposta">E-posta *</label><input id="bEposta" name="Email" type="email" value="@f.Email" class="form-control" required maxlength="150"></div>
+                <div class="col-md-3"><label class="form-label" for="bTel">Telefon *</label><input id="bTel" name="Phone" type="tel" value="@f.Phone" class="form-control" required maxlength="30"></div>
+                <div class="col-md-3"><label class="form-label" for="bIl">İl</label><input id="bIl" name="City" value="@f.City" class="form-control" maxlength="50"></div>
+                <div class="col-md-3"><label class="form-label" for="bIlce">İlçe</label><input id="bIlce" name="District" value="@f.District" class="form-control" maxlength="50"></div>
+                <div class="col-md-6"><label class="form-label" for="bAdres">Adres</label><input id="bAdres" name="Address" value="@f.Address" class="form-control" maxlength="500"></div>
+                <partial name="_GuvenlikKodu" />
+                <div class="col-12 form-check ms-1">
+                    <input class="form-check-input" type="checkbox" id="bKvkk" required>
+                    <label class="form-check-label small" for="bKvkk"><a href="/kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</label>
+                </div>
+                <div class="col-12"><button type="submit" class="btn btn-dark px-4" style="color:#fbd754;font-weight:600">Başvuruyu Gönder</button></div>
+            </div>
+        </form>
+    </div>
+</div>

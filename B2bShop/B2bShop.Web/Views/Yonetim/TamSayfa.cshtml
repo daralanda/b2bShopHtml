@@ -1,0 +1,6 @@
+@model (string Partial, object Veri)
+@* Modal formu doğrudan adresle açılırsa (ör. Site Ayarları, yeni sekme) tam sayfa olarak gösterilir *@
+@{ ViewData["Title"] = "Düzenle"; ViewData["MesajGosterildi"] = true; }
+<div class="card y-tam-sayfa">
+    <partial name="@Model.Partial" model="Model.Veri" />
+</div>

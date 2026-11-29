@@ -1,0 +1,77 @@
+@model CrudModel
+@{
+    var urun = (UrunDto)ViewData["Urun"]!;
+    var kategoriler = (IReadOnlyList<KategoriDto>)ViewData["Kategoriler"]!;
+    var secili = ViewData["Secili"] as List<ProductCategory> ?? new();
+    var b2bKategori = urun.B2bKategoriId;
+    var birincil = secili.FirstOrDefault(x => x.IsPrimary)?.CategoryId ?? urun.AnaKategori?.Id;
+    var tumKat = kategoriler.SelectMany(x => new[] { x }.Concat(x.AltKategoriler)).ToList();
+}
+<div class="modal-header">
+    <h5 class="modal-title" id="yModalBaslik">@urun.Ad</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+</div>
+<div class="modal-body">
+    <div class="alert alert-danger d-none" data-form-hata></div>
+    <form id="yForm" class="ajax-form" method="post" action="/yonetim/urun/@urun.Id" novalidate>
+        @Html.AntiForgeryToken()
+        <!-- b2b'den gelen bilgiler (burada değiştirilmez) -->
+        <div class="d-flex gap-3 align-items-start mb-3 p-3 bg-light rounded">
+            <img src="@(urun.Gorsel ?? "/assets/images/urun-yok.svg")" alt="" class="y-urun-resim">
+            <div class="small">
+                <div class="fw-semibold">@urun.Ad</div>
+                <div class="text-muted">Kod: @urun.Kod · Marka: @(urun.Marka?.Ad ?? "-") · @urun.Gorseller.Count görsel</div>
+                <div class="text-muted mt-1 y-uzun-metin">@(string.IsNullOrWhiteSpace(urun.Aciklama) ? "b2b'de açıklama yok." : urun.Aciklama)</div>
+                <div class="text-muted mt-1"><i class="bx bx-info-circle"></i> Ad, kod, marka, açıklama ve görseller b2b'den gelir; b2b panelinden değiştirilir.</div>
+            </div>
+        </div>
+
+        <!-- Çoklu kategori (Select2) -->
+        <div class="row g-3 mb-2">
+            <div class="col-md-8">
+                <label class="form-label" for="uKategoriler">Kategoriler</label>
+                <select id="uKategoriler" name="kategoriler" class="form-select y-select2" multiple data-placeholder="Kategori seçin...">
+                    @foreach (var k in kategoriler)
+                    {
+                        <optgroup label="@k.Ad">
+                            @foreach (var c in new[] { k }.Concat(k.AltKategoriler))
+                            {
+                                var b2b = c.Id == b2bKategori;
+                                var isaretli = b2b || secili.Any(s => s.CategoryId == c.Id);
+                                <option value="@c.Id" selected="@isaretli" disabled="@b2b">@(c.Seviye == 2 ? k.Ad + " › " : "")@c.Ad@(b2b ? " (b2b)" : "")</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <div class="form-text">Ürün seçilen tüm kategorilerde listelenir. "(b2b)" kategorisi b2b'den gelir, kaldırılamaz. Ürün adresi tektir (/urun/...).</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="uBirincil">Ana kategori (breadcrumb)</label>
+                <select id="uBirincil" name="birincil" class="form-select">
+                    @foreach (var c in tumKat)
+                    {
+                        <option value="@c.Id" selected="@(birincil == c.Id)">@(c.Ust != null ? c.Ust.Ad + " › " : "")@c.Ad</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="row g-3">
+            <partial name="~/Views/Yonetim/_Alanlar.cshtml" model="Model" />
+        </div>
+
+        <!-- Google sonuç önizlemesi -->
+        <div class="y-google mt-4">
+            <div class="small text-muted mb-1">Google'da görünüm (yaklaşık)</div>
+            <div class="y-google-url" data-google-url="@Model.OnizleUrl" data-google-ad="@urun.Ad"></div>
+            <div class="y-google-baslik"></div>
+            <div class="y-google-aciklama"></div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer justify-content-between">
+    <a href="@Model.OnizleUrl" target="_blank" class="btn btn-outline-dark"><i class="bx bx-show"></i> Sitede gör</a>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">@(Model.Kaydet ? "Vazgeç" : "Kapat")</button>
+        @if (Model.Kaydet) { <button type="submit" form="yForm" class="btn btn-dark px-4" style="color:#fbd754;font-weight:600"><i class="bx bx-save"></i> Kaydet</button> }
+    </div>
+</div>

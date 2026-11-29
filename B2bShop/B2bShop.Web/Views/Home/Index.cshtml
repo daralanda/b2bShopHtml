@@ -1,0 +1,102 @@
+@model AnasayfaModel
+@{
+    var ayar = (ViewData["Seo"] as SayfaSeo)!;
+    string[] ikonlar = { "bx bx-wrench", "bx bx-link-alt", "bx bx-bolt-circle", "bx bx-gas-pump", "bx bx-droplet", "bx bx-briefcase-alt-2" };
+}
+<h1 class="visually-hidden">@ayar.Baslik</h1>
+
+@if (Model.Sliderlar.Count > 0)
+{
+    <div id="anaSlider" class="owl-carousel owl-theme shop-slider">
+        @foreach (var s in Model.Sliderlar)
+        {
+            <div class="item">
+                <a href="@(s.LinkUrl ?? "#")">
+                    <picture>
+                        @if (s.MobileImageUrl != null) { <source media="(max-width: 767px)" srcset="@s.MobileImageUrl"> }
+                        <img src="@s.ImageUrl" alt="@(s.Title ?? "")" class="w-100 rounded">
+                    </picture>
+                </a>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- Slider tanımı yoksa varsayılan tanıtım bandı -->
+    <div id="anaSlider" class="owl-carousel owl-theme shop-slider">
+        <div class="item"><div class="shop-slide"><div>
+            <h2>Profesyonel El Aletleri</h2>
+            <p>Sahada güvenle kullanabileceğiniz yüzlerce ürün tek katalogda.</p>
+            <a href="/urunler" class="btn">Ürünleri İncele</a></div><i class="bx bx-wrench arka"></i></div></div>
+        <div class="item"><div class="shop-slide"><div>
+            <h2>Bayimiz Olun</h2>
+            <p>Bayilerimiz güncel fiyat ve stok bilgisine B2B portalımızdan ulaşır.</p>
+            <a href="/bayi-basvurusu" class="btn">Başvuru Yapın</a></div><i class="bx bx-store arka"></i></div></div>
+    </div>
+}
+
+@if (Model.UstBannerlar.Count > 0)
+{
+    <div class="row g-3 mt-1">
+        @foreach (var b in Model.UstBannerlar)
+        {
+            <div class="col-md-6"><a href="@(b.LinkUrl ?? "#")"><img src="@b.ImageUrl" alt="@(b.Title ?? "")" class="w-100 rounded" loading="lazy"></a></div>
+        }
+    </div>
+}
+
+<h2 class="shop-baslik h4">Kategoriler <a href="/urunler" class="tumunu-gor">Tümünü gör <i class="bx bx-chevron-right align-middle"></i></a></h2>
+<div class="row g-3">
+    @for (var i = 0; i < Model.Kategoriler.Count; i++)
+    {
+        var c = Model.Kategoriler[i];
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="kategori-kart" href="@c.Url">
+                <span class="ikon">@if (c.Gorsel != null) { <img src="@c.Gorsel" alt="" width="32" height="32"> } else { <i class="@ikonlar[i % ikonlar.Length]"></i> }</span>
+                <span><b>@c.Ad</b><small>@c.UrunSayisi ürün</small></span>
+            </a>
+        </div>
+    }
+</div>
+
+<h2 class="shop-baslik h4">Yeni Ürünler <a href="/urunler" class="tumunu-gor">Tümünü gör <i class="bx bx-chevron-right align-middle"></i></a></h2>
+<div id="yeniUrunler" class="owl-carousel owl-theme urun-slider">
+    @foreach (var u in Model.YeniUrunler) { <div class="item p-1"><partial name="_UrunKarti" model="u" /></div> }
+</div>
+
+@if (Model.AltBannerlar.Count > 0)
+{
+    <div class="row g-3 mt-3">
+        @foreach (var b in Model.AltBannerlar)
+        {
+            <div class="col-md-6"><a href="@(b.LinkUrl ?? "#")"><img src="@b.ImageUrl" alt="@(b.Title ?? "")" class="w-100 rounded" loading="lazy"></a></div>
+        }
+    </div>
+}
+
+<h2 class="shop-baslik h4">Markalarımız <a href="/markalar" class="tumunu-gor">Tümünü gör <i class="bx bx-chevron-right align-middle"></i></a></h2>
+<div id="markaSlider" class="owl-carousel owl-theme">
+    @foreach (var m in Model.Markalar) { <div class="item p-1"><partial name="_MarkaKutusu" model="m" /></div> }
+</div>
+
+<div class="bayi-band mt-4">
+    <div>
+        <h2 class="h4">Fiyat ve stok bilgisi için bayi girişi yapın</h2>
+        <p class="mb-0 opacity-75">Bayi değil misiniz? Başvuru formunu doldurun, size dönüş yapalım.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/bayi-basvurusu" class="btn btn-outline-light">Bayilik Başvurusu</a>
+        <a href="@ViewBag.B2b" class="btn b2b-git" target="_blank" rel="noopener nofollow">Bayi Girişi</a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    $('#anaSlider').owlCarousel({ items: 1, loop: true, autoplay: true, autoplayTimeout: 5000, dots: true });
+    $('#yeniUrunler').owlCarousel({ margin: 8, dots: false, nav: true, navText: ['<i class="bx bx-chevron-left"></i>', '<i class="bx bx-chevron-right"></i>'],
+        responsive: { 0: { items: 2 }, 576: { items: 3 }, 992: { items: 4 }, 1400: { items: 6 } } });
+    $('#markaSlider').owlCarousel({ margin: 8, dots: false, loop: true, autoplay: true, responsive: { 0: { items: 3 }, 768: { items: 5 }, 1200: { items: 8 } } });
+    document.querySelectorAll('.b2b-git').forEach(function (a) { a.href = VITRIN.b2b + '/login'; });
+</script>
+}

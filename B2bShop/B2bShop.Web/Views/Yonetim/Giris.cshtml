@@ -1,0 +1,35 @@
+@model GirisModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>@(Model.Kurulum ? "İlk Kurulum" : "Giriş") — Vitrin Yönetimi</title>
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/assets/css/icons.min.css" rel="stylesheet" />
+    <link href="/assets/css/yonetim.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="yonetim y-giris">
+    <div class="card y-giris-kart">
+        <div class="card-body p-4">
+            <div class="text-center mb-4"><img src="/assets/images/logo.png" alt="" height="36"><h1 class="h5 mt-3 mb-0">Vitrin Yönetimi</h1></div>
+            @if (Model.Kurulum) { <div class="alert alert-warning small">Henüz kullanıcı yok. İlk yönetici hesabını oluşturun.</div> }
+            @if (Model.Hata != null) { <div class="alert alert-danger small">@Model.Hata</div> }
+            <form method="post" action="/yonetim/giris">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Donus" value="@Model.Donus">
+                @if (Model.Kurulum)
+                {
+                    <div class="mb-3"><label class="form-label" for="gAd">Ad Soyad</label><input id="gAd" name="AdSoyad" value="@Model.AdSoyad" class="form-control" required></div>
+                }
+                <div class="mb-3"><label class="form-label" for="gEposta">E-posta</label><input id="gEposta" name="Eposta" type="email" value="@Model.Eposta" class="form-control" required autocomplete="username" autofocus></div>
+                <div class="mb-3"><label class="form-label" for="gParola">Parola</label><input id="gParola" name="Parola" type="password" class="form-control" required autocomplete="@(Model.Kurulum ? "new-password" : "current-password")">
+                    @if (Model.Kurulum) { <div class="form-text">En az 8 karakter, harf ve rakam.</div> }</div>
+                <button class="btn btn-dark w-100" style="color:#fbd754;font-weight:600">@(Model.Kurulum ? "Hesabı Oluştur ve Giriş Yap" : "Giriş Yap")</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+@inject B2bShop.Infrastructure.Service.YetkiService.IYetkiService YetkiServis
+@{
+    var yol = (Context.Request.Path.Value ?? "").ToLowerInvariant();
+    bool Aktif(string r) => r == "/yonetim" ? yol == "/yonetim" : yol == r || yol.StartsWith(r + "/");
+    // Menü: kullanıcının grubunun görüntüleme yetkisi olan ekranlar (SecurityObjects + RolePermissions), gruplar açılır-kapanır
+    var rol = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? YetkiServis.KullaniciRolu(uid) : null;
+    var menu = YetkiServis.Menu(rol);
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>@ViewData["Title"] — Vitrin Yönetimi</title>
+    <link rel="icon" href="/favicon.ico" />
+    <!-- Skote (b2b ile aynı tema), dikey menü -->
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/assets/css/icons.min.css" rel="stylesheet" />
+    <link href="/assets/css/app.min.css" rel="stylesheet" />
+    <link href="/assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="/assets/libs/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css" rel="stylesheet" />
+    <link href="/assets/libs/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="/assets/libs/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link href="/assets/libs/toastr/build/toastr.min.css" rel="stylesheet" />
+    <link href="/assets/css/yonetim.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body data-sidebar="dark" data-layout="vertical" data-topbar="light">
+    <div id="layout-wrapper">
+        <header id="page-topbar">
+            <div class="navbar-header">
+                <div class="d-flex">
+                    <div class="navbar-brand-box">
+                        <a href="/yonetim" class="logo logo-light">
+                            <span class="logo-sm"><img src="/assets/images/logo.png" alt="" height="22"></span>
+                            <span class="logo-lg"><img src="/assets/images/logo.png" alt="" height="30"></span>
+                        </a>
+                    </div>
+                    <button type="button" class="btn btn-sm px-3 font-size-16 header-item waves-effect" id="vertical-menu-btn" aria-label="Menüyü aç/kapat">
+                        <i class="fa fa-fw fa-bars"></i>
+                    </button>
+                    <span class="d-none d-md-flex align-items-center fw-semibold">Vitrin Yönetimi</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <a href="/" target="_blank" class="btn header-item waves-effect d-flex align-items-center" title="Siteyi gör"><i class="bx bx-show font-size-20"></i></a>
+                    <div class="dropdown d-inline-block">
+                        <button type="button" class="btn header-item waves-effect" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bx bx-user-circle font-size-20 align-middle"></i>
+                            <span class="d-none d-xl-inline-block ms-1">@User.Identity?.Name</span>
+                            <i class="mdi mdi-chevron-down d-none d-xl-inline-block"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <form method="post" action="/yonetim/cikis" class="m-0">
+                                @Html.AntiForgeryToken()
+                                <button class="dropdown-item text-danger"><i class="bx bx-power-off font-size-16 align-middle me-1 text-danger"></i> Çıkış</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sol menü (metisMenu): gruplar ve alt öğeler açılır-kapanır -->
+        <div class="vertical-menu">
+            <div data-simplebar class="h-100">
+                <div id="sidebar-menu">
+                    <ul class="metismenu list-unstyled" id="side-menu">
+                        <li class="menu-title">Menü</li>
+                        <li class="@(Aktif("/yonetim") ? "mm-active" : "")"><a href="/yonetim" class="waves-effect @(Aktif("/yonetim") ? "active" : "")"><i class="bx bx-home-circle"></i><span>Pano</span></a></li>
+                        @foreach (var (grup, ekranlar) in menu)
+                        {
+                            var acik = ekranlar.Any(e => Aktif(e.SeoUrl!));
+                            <li class="@(acik ? "mm-active" : "")">
+                                <a href="javascript:void(0);" class="has-arrow waves-effect" aria-expanded="@(acik ? "true" : "false")"><i class="bx @grup.Icon"></i><span>@grup.ObjectDisplayName</span></a>
+                                <ul class="sub-menu @(acik ? "mm-show" : "")" aria-expanded="@(acik ? "true" : "false")">
+                                    @foreach (var e in ekranlar)
+                                    {
+                                        <li class="@(Aktif(e.SeoUrl!) ? "mm-active" : "")"><a href="@e.SeoUrl" class="@(Aktif(e.SeoUrl!) ? "active" : "")"><i class="bx @e.Icon me-1"></i>@e.ObjectDisplayName</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    @if (TempData["Mesaj"] is string mesaj && ViewData["MesajGosterildi"] == null)
+                    {
+                        <div class="alert @(TempData["Basarili"] as bool? == true ? "alert-success" : "alert-danger") alert-dismissible fade show">@mesaj<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button></div>
+                    }
+                    @RenderBody()
+                </div>
+            </div>
+            <footer class="footer">
+                <div class="container-fluid"><div class="row"><div class="col-sm-6">© @DateTime.Now.Year Kare El Aletleri</div><div class="col-sm-6 text-sm-end d-none d-sm-block">Vitrin Yönetimi</div></div></div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Ekle / düzenle formları bu modalda açılır (yonetim.js) -->
+    <div class="modal fade" id="yModal" tabindex="-1" aria-labelledby="yModalBaslik" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content" id="yModalIcerik"></div>
+        </div>
+    </div>
+
+    @Html.AntiForgeryToken()
+    <script src="/assets/libs/jquery/jquery.min.js"></script>
+    <script src="/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/libs/metismenu/metisMenu.min.js"></script>
+    <script src="/assets/libs/simplebar/simplebar.min.js"></script>
+    <script src="/assets/libs/node-waves/waves.min.js"></script>
+    <script src="/assets/libs/datatables.net/js/jquery.dataTables.min.js"></script>
+    <script src="/assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js"></script>
+    <script src="/assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="/assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js"></script>
+    <script src="/assets/libs/select2/js/select2.min.js"></script>
+    <script src="/assets/libs/sweetalert2/sweetalert2.min.js"></script>
+    <script src="/assets/libs/toastr/build/toastr.min.js"></script>
+    <!-- HTML editörü (b2b'deki gibi TinyMCE, GPL) -->
+    <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.0/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="/assets/js/yonetim.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,24 @@
+@model CrudModel
+@* Ekle / düzenle formu: modal içeriği (başlık, gövde, alt düğmeler). Gönderim yonetim.js ile (fetch → JSON). *@
+@{ var yazilabilir = Model.Alanlar.Any(a => !a.SadeceOku) && Model.Kaydet; }
+<div class="modal-header">
+    <h5 class="modal-title" id="yModalBaslik">@Model.Baslik — @(Model.Id == 0 ? "Yeni" : "Düzenle")</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+</div>
+<div class="modal-body">
+    @if (Model.Mesaj != null) { <div class="alert @(Model.Basarili ? "alert-success" : "alert-danger")">@Model.Mesaj</div> }
+    <div class="alert alert-danger d-none" data-form-hata></div>
+    <form id="yForm" class="ajax-form" method="post" action="@Model.Rota/duzenle/@(Model.Id == 0 ? "" : Model.Id.ToString())" novalidate>
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <partial name="~/Views/Yonetim/_Alanlar.cshtml" model="Model" />
+        </div>
+    </form>
+</div>
+<div class="modal-footer justify-content-between">
+    <div>@if (Model.OnizleUrl != null) { <a href="@Model.OnizleUrl" target="_blank" class="btn btn-outline-dark"><i class="bx bx-show"></i> Sitede gör</a> }</div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">@(yazilabilir ? "Vazgeç" : "Kapat")</button>
+        @if (yazilabilir) { <button type="submit" form="yForm" class="btn btn-dark px-4" style="color:#fbd754;font-weight:600"><i class="bx bx-save"></i> Kaydet</button> }
+    </div>
+</div>

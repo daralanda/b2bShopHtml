@@ -1,0 +1,16 @@
+@model IReadOnlyList<Catalog>
+<h1 class="shop-baslik h4 mt-0">Dijital Kataloglar</h1>
+<div class="row g-3">
+    @foreach (var c in Model)
+    {
+        <div class="col-6 col-md-4 col-xl-3">
+            <a class="katalog-kart" href="/katalog/@c.Slug">
+                <span class="kapak">
+                    <img src="@(c.CoverUrl ?? c.PageFolder + "/sayfa-001.jpg")" alt="@c.Title kapak" loading="lazy">
+                    <span class="ac"><i class="bx bx-book-open"></i> Kataloğu Aç</span>
+                </span>
+                <span class="bilgi"><b>@c.Title</b><small>@c.PageCount sayfa</small></span>
+            </a>
+        </div>
+    }
+</div>

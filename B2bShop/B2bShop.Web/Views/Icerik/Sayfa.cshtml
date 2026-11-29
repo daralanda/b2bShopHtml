@@ -1,0 +1,7 @@
+@model ContentPage
+<article class="card">
+    <div class="card-body">
+        <h1 class="h3 mb-4">@(string.IsNullOrWhiteSpace(Model.H1) ? Model.Title : Model.H1)</h1>
+        <div class="icerik-metin">@Html.Raw(Model.Content)</div>
+    </div>
+</article>

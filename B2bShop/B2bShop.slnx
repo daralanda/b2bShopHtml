@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="B2bShop.Dal/B2bShop.Dal.csproj" />
+  <Project Path="B2bShop.Infrastructure/B2bShop.Infrastructure.csproj" />
+  <Project Path="B2bShop.Plugin/B2bShop.Plugin.csproj" />
+  <Project Path="B2bShop.Web/B2bShop.Web.csproj" />
+</Solution>

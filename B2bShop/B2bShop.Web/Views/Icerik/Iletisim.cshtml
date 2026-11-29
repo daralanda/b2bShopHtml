@@ -1,0 +1,50 @@
+@model IletisimModel
+@{
+    var a = Model.Ayar; var f = Model.Form;
+    var mesaj = f.Message is { Length: > 0 } ? f.Message : Model.Urun != null ? $"{Model.Urun.Ad} ({Model.Urun.Kod}) hakkında bilgi almak istiyorum." : "";
+}
+<h1 class="visually-hidden">İletişim</h1>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="card-title h4 mb-4">İletişim Bilgileri</h2>
+                <div class="iletisim-satir"><span class="iletisim-ikon"><i class="bx bx-map"></i></span><div><b>Adres</b><div class="text-muted">@a.Address</div></div></div>
+                <div class="iletisim-satir"><span class="iletisim-ikon"><i class="bx bx-phone"></i></span><div><b>Telefon</b><div class="text-muted"><a href="tel:@a.Phone?.Replace(" ", "")">@a.Phone</a></div></div></div>
+                <div class="iletisim-satir"><span class="iletisim-ikon"><i class="bx bx-envelope"></i></span><div><b>E-posta</b><div class="text-muted"><a href="mailto:@a.Email">@a.Email</a></div></div></div>
+                @if (!string.IsNullOrWhiteSpace(a.MapEmbed))
+                {
+                    <div class="ratio ratio-16x9 mt-4 rounded overflow-hidden">@Html.Raw(a.MapEmbed)</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="card-title h4 mb-1">Bize Yazın</h2>
+                <p class="text-muted mb-4">Ürün bilgisi, bayilik veya diğer talepleriniz için formu doldurun.</p>
+                @if (Model.Sonuc != null) { <div class="alert @(Model.Basarili ? "alert-success" : "alert-danger")">@Model.Sonuc</div> }
+                <form method="post" action="/iletisim">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ProductId" value="@f.ProductId">
+                    <!-- bal küpü: insanlar görmez, botlar doldurur -->
+                    <input type="text" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label" for="fAd">Ad Soyad *</label><input id="fAd" name="FullName" value="@f.FullName" class="form-control" required maxlength="150"></div>
+                        <div class="col-md-6"><label class="form-label" for="fFirma">Firma Adı</label><input id="fFirma" name="Company" value="@f.Company" class="form-control" maxlength="150"></div>
+                        <div class="col-md-6"><label class="form-label" for="fEposta">E-posta *</label><input id="fEposta" name="Email" value="@f.Email" type="email" class="form-control" required maxlength="150"></div>
+                        <div class="col-md-6"><label class="form-label" for="fTelefon">Telefon</label><input id="fTelefon" name="Phone" value="@f.Phone" type="tel" class="form-control" maxlength="30"></div>
+                        <div class="col-12"><label class="form-label" for="fMesaj">Mesajınız *</label><textarea id="fMesaj" name="Message" rows="5" class="form-control" required maxlength="2000">@mesaj</textarea></div>
+                        <partial name="_GuvenlikKodu" />
+                        <div class="col-12 form-check ms-1">
+                            <input class="form-check-input" type="checkbox" id="fKvkk" required>
+                            <label class="form-check-label small" for="fKvkk"><a href="/kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</label>
+                        </div>
+                        <div class="col-12"><button type="submit" class="btn px-4" style="background:#fbd754;font-weight:600">Gönder</button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

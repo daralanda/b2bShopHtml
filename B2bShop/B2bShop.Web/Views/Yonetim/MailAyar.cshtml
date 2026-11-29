@@ -1,0 +1,36 @@
+@model CrudModel
+@{ ViewData["Title"] = "Mail Ayarları"; }
+<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+    <h4 class="mb-sm-0 font-size-18">Mail Ayarları</h4>
+</div>
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card y-tam-sayfa">
+            <partial name="~/Views/Yonetim/_Form.cshtml" model="Model" />
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-2"><i class="bx bx-mail-send"></i> Test maili</h5>
+                <p class="small text-muted">Kayıtlı ayarlarla deneme maili gönderir. Adres boşsa bildirim alıcılarına gider.</p>
+                <form class="ajax-form" id="yTest" method="post" action="/yonetim/mail/test" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div class="alert alert-danger d-none" data-form-hata></div>
+                    <input type="email" name="alici" class="form-control mb-2" placeholder="test@ornek.com">
+                </form>
+                <button type="submit" form="yTest" class="btn btn-dark w-100" style="color:#fbd754"><i class="bx bx-send"></i> Gönder</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body small text-muted">
+                <b class="text-dark">Kimlere gider?</b>
+                <ul class="mb-0 mt-2 ps-3">
+                    <li>Yeni iletişim mesajı: <b>Mesajlar</b> ekranını görebilen gruplardaki aktif kullanıcılar.</li>
+                    <li>Yeni bayilik başvurusu: <b>Bayilik Başvuruları</b> ekranını görebilenler.</li>
+                    <li>Her ikisinde ek bildirim adresleri.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

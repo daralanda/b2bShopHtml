@@ -1,0 +1,21 @@
+@model Catalog
+<h1 class="visually-hidden">@Model.Title</h1>
+<!-- Dijital katalog eklentisi (assets/js/dijital-katalog.js) bu kabı doldurur -->
+<div id="katalog" class="mt-1"></div>
+<noscript>
+    <!-- JS kapalıysa (ve arama motoru için) sayfa resimleri düz liste -->
+    @for (var i = 1; i <= Model.PageCount; i++) { <img src="@Model.PageFolder/sayfa-@(i.ToString("000")).jpg" alt="@Model.Title sayfa @i" loading="lazy" class="w-100 mb-2"> }
+</noscript>
+
+@section Scripts {
+<script src="/assets/libs/jszip/jszip.min.js"></script>
+<script src="/assets/js/dijital-katalog.js" asp-append-version="true"></script>
+<script>
+    DijitalKatalog.olustur('#katalog', {
+        baslik: @Json.Serialize(Model.Title),
+        pdf: @Json.Serialize(Model.PdfUrl),
+        sayfalar: { klasor: @Json.Serialize(Model.PageFolder), adet: @Model.PageCount, oran: @Model.PageRatio.ToString(System.Globalization.CultureInfo.InvariantCulture) },
+        ustBosluk: 280
+    });
+</script>
+}

@@ -1,0 +1,71 @@
+@model UrunDetayModel
+@{
+    var u = Model.Urun;
+    var gorseller = u.Gorseller.Count > 0 ? u.Gorseller : new List<string> { "/assets/images/urun-yok.svg" };
+    var b2b = (Model.B2bAdres ?? "").TrimEnd('/');
+}
+<article class="card" itemscope>
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="detay-ana-gorsel"><img id="anaGorsel" class="urun-resim" src="@gorseller[0]" alt="@u.Ad" width="600" height="600" fetchpriority="high"></div>
+                @if (gorseller.Count > 1)
+                {
+                    <div class="detay-kucuk">
+                        @for (var i = 0; i < gorseller.Count; i++) { <img src="@gorseller[i]" alt="@u.Ad - görsel @(i + 1)" class="urun-resim@(i == 0 ? " secili" : "")" loading="lazy" width="80" height="80"> }
+                    </div>
+                }
+            </div>
+            <div class="col-md-7">
+                @if (u.Marka != null) { <a href="@u.Marka.Url" class="text-muted text-uppercase small">@u.Marka.Ad</a> }
+                @if (u.Yeni) { <span class="badge bg-danger ms-1">Yeni</span> }
+                <h1 class="h3 mt-1 mb-3">@(string.IsNullOrWhiteSpace(u.Seo.H1) ? u.Ad : u.Seo.H1)</h1>
+                <table class="detay-bilgi mb-3">
+                    <tbody>
+                        <tr><td>Ürün Kodu</td><td><b>@u.Kod</b></td></tr>
+                        @if (u.Marka != null) { <tr><td>Marka</td><td><a href="@u.Marka.Url">@u.Marka.Ad</a></td></tr> }
+                        @if (Model.Kategoriler.Count > 0)
+                        {
+                            <tr><td>Kategori</td><td>
+                                @for (var i = 0; i < Model.Kategoriler.Count; i++)
+                                {
+                                    var k = Model.Kategoriler[i];
+                                    @(i > 0 ? ", " : "")<a href="@k.Url">@(k.Ust != null ? k.Ust.Ad + " › " : "")@k.Ad</a>
+                                }
+                            </td></tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="bilgi-kutu mb-4 d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                    <div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b><br><span class="text-muted small">Bayiyseniz B2B portalına giriş yapın; değilseniz bizimle iletişime geçin.</span></div>
+                    <div class="d-flex gap-2">
+                        <a href="/iletisim?urun=@u.Id" class="btn btn-outline-dark" rel="nofollow">Bilgi Al</a>
+                        <a href="@b2b/login" target="_blank" rel="noopener nofollow" class="btn btn-detay" style="background:#fbd754;font-weight:600">Bayi Girişi</a>
+                    </div>
+                </div>
+                <h2 class="h5">Ürün Açıklaması</h2>
+                @if (!string.IsNullOrWhiteSpace(u.KisaAciklama)) { <p class="fw-semibold">@u.KisaAciklama</p> }
+                <div class="text-muted urun-aciklama">@(string.IsNullOrWhiteSpace(u.Aciklama) ? "Bu ürün için açıklama girilmemiş." : u.Aciklama)</div>
+            </div>
+        </div>
+    </div>
+</article>
+
+@if (Model.Benzerler.Count > 0)
+{
+    <h2 class="shop-baslik h4">Benzer Ürünler</h2>
+    <div id="benzerUrunler" class="owl-carousel owl-theme">
+        @foreach (var x in Model.Benzerler) { <div class="item p-1"><partial name="_UrunKarti" model="x" /></div> }
+    </div>
+}
+
+@section Scripts {
+<script>
+    $('.detay-kucuk').on('click', 'img', function () {
+        $('.detay-kucuk img').removeClass('secili'); $(this).addClass('secili');
+        document.getElementById('anaGorsel').src = this.src;
+    });
+    $('#benzerUrunler').owlCarousel({ margin: 8, dots: false, nav: true, navText: ['<i class="bx bx-chevron-left"></i>', '<i class="bx bx-chevron-right"></i>'],
+        responsive: { 0: { items: 2 }, 576: { items: 3 }, 992: { items: 4 }, 1400: { items: 6 } } });
+</script>
+}

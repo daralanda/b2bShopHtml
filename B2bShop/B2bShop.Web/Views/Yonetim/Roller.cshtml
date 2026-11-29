@@ -1,0 +1,32 @@
+@model List<Role>
+@using B2bShop.Infrastructure.Service.YetkiService
+@{
+    ViewData["Title"] = "Kullanıcı Grupları";
+    var yetki = ViewData["Yetki"] as EkranYetkisi;
+    var sayi = (Dictionary<int, int>)ViewData["KullaniciSayisi"]!;
+}
+<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+    <h4 class="mb-sm-0 font-size-18">Kullanıcı Grupları</h4>
+    @if (yetki?.Ekle != false) { <button type="button" class="btn btn-sm btn-dark" style="color:#fbd754" data-modal="/yonetim/rol/duzenle"><i class="bx bx-plus"></i> Yeni Grup</button> }
+</div>
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover align-middle dt-responsive nowrap w-100 y-dt">
+            <thead class="table-light"><tr><th>Grup</th><th>Kullanıcı</th><th>Durum</th><th class="text-end no-sort"></th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.RoleName</td>
+                        <td>@sayi[r.RoleId]</td>
+                        <td><span class="badge @(r.IsActive ? "bg-success" : "bg-secondary")">@(r.IsActive ? "Aktif" : "Pasif")</span></td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-soft-primary" data-modal="/yonetim/rol/duzenle/@r.RoleId"><i class="bx bx-key"></i> Yetkiler</button>
+                            @if (yetki?.Sil != false) { <button type="button" class="btn btn-sm btn-soft-danger" data-sil="/yonetim/rol/sil/@r.RoleId" title="Sil"><i class="bx bx-trash"></i></button> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

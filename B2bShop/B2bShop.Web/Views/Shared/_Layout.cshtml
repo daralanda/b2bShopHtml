@@ -1,0 +1,209 @@
+@inject B2bShop.Infrastructure.Service.IcerikService.IIcerikService Icerik
+@inject B2bShop.Infrastructure.Service.KatalogService.IKatalogService Katalog
+@{
+    var seo = ViewData["Seo"] as SayfaSeo ?? new SayfaSeo { Baslik = "Kare El Aletleri" };
+    var ayar = Icerik.Ayarlar();
+    var sayfalar = Icerik.Sayfalar();
+    var b2b = (ayar.B2bUrl ?? "").TrimEnd('/');
+    var sonek = ayar.TitleSuffix ?? (" — " + ayar.CompanyName);
+    var tamBaslik = seo.Baslik.Contains(ayar.CompanyName) ? seo.Baslik : seo.Baslik + sonek;
+    string A(string ad) => seo.AktifMenu == ad ? " active" : "";
+    var jsonAyar = new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+    // Breadcrumb: Anasayfa + sayfanın halkaları (arama motoruna BreadcrumbList olarak da verilir)
+    var yol = new List<(string Ad, string? Url)> { ("Anasayfa", "/") };
+    yol.AddRange(seo.Yol);
+    if (seo.Yol.Count > 0)
+    {
+        seo.JsonLd.Add(new Dictionary<string, object>
+        {
+            ["@context"] = "https://schema.org", ["@type"] = "BreadcrumbList",
+            ["itemListElement"] = yol.Select((h, i) => new Dictionary<string, object?>
+            {
+                ["@type"] = "ListItem", ["position"] = i + 1, ["name"] = h.Ad,
+                ["item"] = h.Url == null ? null : (seo.Canonical is { } c ? new Uri(new Uri(c), h.Url).ToString() : h.Url)
+            }).ToList()
+        });
+    }
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@tamBaslik</title>
+    @if (!string.IsNullOrEmpty(seo.Aciklama)) { <meta name="description" content="@seo.Aciklama" /> }
+    <meta name="robots" content="@(seo.NoIndex ? "noindex,follow" : "index,follow,max-image-preview:large")" />
+    @if (!string.IsNullOrEmpty(seo.Canonical) && !seo.NoIndex) { <link rel="canonical" href="@seo.Canonical" /> }
+    @if (seo.OncekiSayfa != null) { <link rel="prev" href="@seo.OncekiSayfa" /> }
+    @if (seo.SonrakiSayfa != null) { <link rel="next" href="@seo.SonrakiSayfa" /> }
+    @if (!string.IsNullOrEmpty(ayar.GoogleVerification)) { <meta name="google-site-verification" content="@ayar.GoogleVerification" /> }
+    <!-- Open Graph / sosyal paylaşım -->
+    <meta property="og:site_name" content="@ayar.CompanyName" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:type" content="@seo.OgTur" />
+    <meta property="og:title" content="@tamBaslik" />
+    @if (!string.IsNullOrEmpty(seo.Aciklama)) { <meta property="og:description" content="@seo.Aciklama" /> }
+    @if (!string.IsNullOrEmpty(seo.Canonical)) { <meta property="og:url" content="@seo.Canonical" /> }
+    @if (!string.IsNullOrEmpty(seo.OgResim)) { <meta property="og:image" content="@seo.OgResim" /> }
+    <meta name="twitter:card" content="@(seo.OgResim != null ? "summary_large_image" : "summary")" />
+    <link rel="icon" href="/favicon.ico" />
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/assets/css/icons.min.css" rel="stylesheet" />
+    <link href="/assets/css/app.min.css" rel="stylesheet" />
+    <link href="/assets/libs/owl.carousel/assets/owl.carousel.min.css" rel="stylesheet" />
+    <link href="/assets/libs/owl.carousel/assets/owl.theme.default.min.css" rel="stylesheet" />
+    <link href="/assets/css/b2b.css" rel="stylesheet" asp-append-version="true" />
+    <link href="/assets/css/shop.css" rel="stylesheet" asp-append-version="true" />
+    @await RenderSectionAsync("Stil", required: false)
+    @foreach (var j in seo.JsonLd)
+    {
+        <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(j, jsonAyar).Replace("</", "<\\/"))</script>
+    }
+    @if (!string.IsNullOrEmpty(ayar.OrganizationJsonLd)) { <script type="application/ld+json">@Html.Raw(ayar.OrganizationJsonLd)</script> }
+    @if (!string.IsNullOrEmpty(ayar.GoogleAnalyticsId))
+    {
+        <script async src="https://www.googletagmanager.com/gtag/js?id=@ayar.GoogleAnalyticsId"></script>
+        <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', '@ayar.GoogleAnalyticsId');</script>
+    }
+</head>
+<body data-topbar="dark" data-layout="horizontal">
+    <div id="layout-wrapper">
+        <partial name="_UstBant" />
+        <header id="page-topbar">
+            <div class="navbar-header">
+                <div class="d-flex align-items-center justify-content-start flex-grow-1" style="min-width:0">
+                    <div class="navbar-brand-box">
+                        <a href="/" class="logo logo-light" title="@ayar.CompanyName">
+                            <span class="logo-sm"><img src="@(ayar.LogoUrl ?? "/assets/images/logo.png")" alt="@ayar.CompanyName" height="35"></span>
+                            <span class="logo-lg"><img src="@(ayar.LogoUrl ?? "/assets/images/logo.png")" alt="@ayar.CompanyName" height="35"></span>
+                        </a>
+                    </div>
+                    <!-- ÜRÜN ARAMA (b2b ile aynı): yazdıkça ürün önerileri, boşken son aramalar (vitrin-arama.js) -->
+                    <div class="header-arama" id="headerArama">
+                        <form class="header-arama-form" id="headerAramaForm" action="/urunler" method="get" role="search" autocomplete="off">
+                            <div class="input-group">
+                                <input type="search" name="q" class="form-control" id="headerAramaInput" maxlength="100" value="@Context.Request.Query["q"]"
+                                       placeholder="Ürün adı, kodu veya marka ara..." aria-label="Ürün ara" aria-controls="headerAramaPanel" aria-expanded="false">
+                                <button class="btn header-arama-btn" type="submit" aria-label="Ara"><i class="bx bx-search-alt-2"></i></button>
+                            </div>
+                            <div class="header-arama-panel" id="headerAramaPanel" role="listbox"></div>
+                        </form>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 pe-3">
+                    <button type="button" class="btn header-item d-md-none" id="headerAramaMobilBtn" aria-label="Ürün ara"><i class="bx bx-search-alt-2 font-size-22"></i></button>
+                    <a href="/bayi-basvurusu" class="shop-kayit-btn"><i class="bx bx-user-plus me-1"></i><span>Kayıt Ol</span></a>
+                    <a href="@b2b/login" class="shop-b2b-btn" target="_blank" rel="noopener nofollow"><i class="bx bx-log-in-circle me-1"></i><span>Bayi Girişi</span></a>
+                    <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content" aria-label="Menü"><i class="fa fa-fw fa-bars"></i></button>
+                </div>
+            </div>
+        </header>
+        <div class="header-arama-perde" id="headerAramaPerde"></div>
+        <div class="topnav">
+            <div class="container-fluid">
+                <nav class="navbar navbar-light navbar-expand-lg topnav-menu" aria-label="Ana menü">
+                    <div class="collapse navbar-collapse" id="topnav-menu-content">
+                        <ul class="navbar-nav">
+                            <li class="nav-item"><a class="nav-link@(A("anasayfa"))" href="/"><i class="bx bx-home-circle me-2"></i>Anasayfa</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle arrow-none@(A("kurumsal"))" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-buildings me-2"></i>Kurumsal <div class="arrow-down"></div></a>
+                                <div class="dropdown-menu">
+                                    @foreach (var p in sayfalar.Where(x => x.FooterGroup == 1)) { <a class="dropdown-item" href="/@p.Slug">@p.Title</a> }
+                                </div>
+                            </li>
+                            <!-- Ürünler: 2 kırılımlı kategori menüsü (arama motoru tüm kategori linklerini görür) -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle arrow-none@(A("urunler"))" href="/urunler" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bx bx-package me-2"></i>Ürünler <div class="arrow-down"></div></a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item fw-semibold" href="/urunler">Tüm Ürünler</a>
+                                    @foreach (var k in Katalog.AnaKategoriler())
+                                    {
+                                        if (k.AltKategoriler.Count == 0) { <a class="dropdown-item" href="@k.Url">@k.Ad</a> }
+                                        else
+                                        {
+                                            <div class="dropdown">
+                                                <a class="dropdown-item dropdown-toggle arrow-none" href="@k.Url">@k.Ad <div class="arrow-down"></div></a>
+                                                <div class="dropdown-menu">
+                                                    @foreach (var a in k.AltKategoriler) { <a class="dropdown-item" href="@a.Url">@a.Ad</a> }
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </li>
+                            <li class="nav-item"><a class="nav-link@(A("markalar"))" href="/markalar"><i class="bx bx-badge-check me-2"></i>Markalar</a></li>
+                            <li class="nav-item"><a class="nav-link@(A("katalog"))" href="/kataloglar"><i class="bx bx-book-open me-2"></i>Dijital Katalog</a></li>
+                            <li class="nav-item"><a class="nav-link@(A("iletisim"))" href="/iletisim"><i class="bx bx-phone me-2"></i>İletişim</a></li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    @if (seo.Yol.Count > 0)
+                    {
+                        <nav class="shop-yol" aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                @for (var i = 0; i < yol.Count; i++)
+                                {
+                                    if (i == yol.Count - 1) { <li class="breadcrumb-item active" aria-current="page">@yol[i].Ad</li> }
+                                    else { <li class="breadcrumb-item"><a href="@yol[i].Url">@yol[i].Ad</a></li> }
+                                }
+                            </ol>
+                        </nav>
+                    }
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer>
+                <div class="ust-footer">
+                    <div class="container-fluid">
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-3">
+                                <a href="/" class="d-inline-block mb-3"><img src="@(ayar.LogoUrl ?? "/assets/images/logo.png")" alt="@ayar.CompanyName" height="34" loading="lazy"></a>
+                                <address class="ust-footer-adres mb-0">
+                                    <p><b>@ayar.CompanyName</b></p>
+                                    @if (ayar.Address != null) { <p><i class="bx bx-map"></i> @ayar.Address</p> }
+                                    @if (ayar.Phone != null) { <p><i class="bx bx-phone"></i> <a href="tel:@ayar.Phone.Replace(" ", "")">@ayar.Phone</a></p> }
+                                    @if (ayar.Email != null) { <p><i class="bx bx-envelope"></i> <a href="mailto:@ayar.Email">@ayar.Email</a></p> }
+                                </address>
+                            </div>
+                            @foreach (var (no, ad) in new[] { (1, "Kurumsal"), (2, "Sözleşmeler"), (3, "Müşteri Hizmetleri") })
+                            {
+                                <div class="col-12 col-sm-4 col-lg-3">
+                                    <h5 class="ust-footer-baslik">@ad</h5>
+                                    <ul class="list-unstyled ust-footer-liste">
+                                        @foreach (var p in sayfalar.Where(x => x.FooterGroup == no)) { <li><a href="/@p.Slug">@p.Title</a></li> }
+                                        @if (no == 1) { <li><a href="/iletisim">İletişim</a></li> }
+                                        @if (no == 3) { <li><a href="/bayi-basvurusu">Bayilik Başvurusu</a></li> }
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="alt-footer">
+                    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>© @DateTime.Now.Year @ayar.CompanyName. Tüm hakları saklıdır.</span>
+                        <span class="sosyal">
+                            @foreach (var s in Icerik.SosyalMedya()) { <a href="@s.Url" aria-label="@s.Platform" title="@s.Platform" target="_blank" rel="noopener"><i class="bx @s.Icon"></i></a> }
+                        </span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/assets/libs/jquery/jquery.min.js"></script>
+    <script src="/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/libs/owl.carousel/owl.carousel.min.js"></script>
+    <script>window.VITRIN = { b2b: '@b2b' };</script>
+    <script src="/assets/js/vitrin.js" asp-append-version="true"></script>
+    <script src="/assets/js/vitrin-arama.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,16 @@
+@model UrunDto
+@* Ürün kartı: fiyat ve barkod yok. Linkler SEO adresine gider. *@
+<div class="urun-kart position-relative">
+    @if (Model.Yeni) { <span class="badge bg-danger etiket-yeni">Yeni</span> }
+    <button type="button" class="onizle-ikon" data-onizle="@Model.Id" title="Hızlı önizleme" aria-label="Hızlı önizleme"><i class="bx bx-show"></i></button>
+    <a class="gorsel" href="@Model.Url"><img class="urun-resim" src="@(Model.Gorsel ?? "/assets/images/urun-yok.svg")" alt="@Model.Ad" loading="lazy" width="300" height="300"></a>
+    <div class="govde">
+        <span class="marka">@Model.Marka?.Ad@(Model.AnaKategori != null ? " · " + Model.AnaKategori.Ad : "")</span>
+        <a class="ad" href="@Model.Url">@Model.Ad</a>
+        <span class="kod">Ürün Kodu: @Model.Kod</span>
+        <div class="d-flex gap-2 mt-2">
+            <button type="button" class="btn btn-sm btn-light flex-fill" data-onizle="@Model.Id"><i class="bx bx-show"></i> Önizle</button>
+            <a href="@Model.Url" class="btn btn-sm btn-detay flex-fill">İncele</a>
+        </div>
+    </div>
+</div>

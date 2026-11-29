@@ -1,0 +1,70 @@
+@model CrudModel
+@* Alan tanımlarına göre form alanları (Form.cshtml ve SeoForm.cshtml ortak) *@
+@{ var tr = new System.Globalization.CultureInfo("tr-TR"); }
+@foreach (var a in Model.Alanlar)
+{
+    var v = CrudModel.Deger(Model.Kayit, a.Ad);
+    var id = "a_" + a.Ad;
+    var seo = a.Ad is "Slug" or "H1" or "MetaTitle" or "MetaDescription" or "Canonical" or "OgImageUrl" or "NoIndex";
+    if (a.Ad == "Slug")
+    {
+        <div class="col-12"><h2 class="h6 mt-3 pt-3 border-top text-uppercase text-muted"><i class="bx bx-search-alt"></i> SEO</h2></div>
+    }
+    <div class="col-12 col-md-@(a.Genislik)@(seo ? " y-seo" : "")">
+        @if (a.Tur == "bool")
+        {
+            <div class="form-check form-switch mt-md-4">
+                <input class="form-check-input" type="checkbox" role="switch" id="@id" name="@a.Ad" value="true" checked="@(v is true)" disabled="@a.SadeceOku">
+                <label class="form-check-label" for="@id">@a.Etiket</label>
+            </div>
+        }
+        else
+        {
+            <label class="form-label" for="@id">@a.Etiket@(a.Zorunlu ? " *" : "")</label>
+            if (a.SadeceOku)
+            {
+                var metin = v is DateTime t ? t.ToString("dd.MM.yyyy HH:mm") : Convert.ToString(v, tr);
+                if (a.Tur == "uzun") { <div class="form-control bg-light" style="white-space:pre-wrap;min-height:6rem">@metin</div> }
+                else if (a.Tur == "eposta" && !string.IsNullOrEmpty(metin)) { <div class="form-control bg-light"><a href="mailto:@metin">@metin</a></div> }
+                else { <input class="form-control bg-light" id="@id" value="@metin" readonly> }
+            }
+            else if (a.Tur == "uzun" || a.Tur == "html")
+            {
+                <textarea class="form-control@(a.Tur == "html" ? " font-monospace y-html" : "")" id="@id" name="@a.Ad" rows="@(a.Tur == "html" ? 12 : 3)" required="@a.Zorunlu"
+                          maxlength="@(a.Ad == "MetaDescription" ? 160 : (int?)null)" data-sayac="@(a.Ad == "MetaDescription" ? "160" : null)">@v</textarea>
+            }
+            else if (a.Tur == "secim")
+            {
+                <select class="form-select" id="@id" name="@a.Ad">
+                    @foreach (var s in a.Secenekler!) { <option value="@s.Deger" selected="@(Convert.ToString(v) == s.Deger)">@s.Metin</option> }
+                </select>
+            }
+            else if (a.Tur == "pdfkatalog")
+            {
+                <div class="border rounded p-3 bg-light y-pdf-katalog">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <label class="btn btn-dark mb-0" style="color:#fbd754"><i class="bx bxs-file-pdf"></i> PDF seç<input type="file" accept="application/pdf,.pdf" hidden data-pdf-katalog></label>
+                        <span class="small text-muted" data-pdf-durum>Henüz PDF seçilmedi.</span>
+                    </div>
+                    <div class="progress mt-2 d-none" style="height:8px" data-pdf-ilerleme><div class="progress-bar bg-warning" style="width:0%"></div></div>
+                </div>
+            }
+            else if (a.Tur == "resim")
+            {
+                <div class="input-group y-resim-alan">
+                    <input class="form-control" id="@id" name="@a.Ad" value="@v" placeholder="/uploads/... ya da https://...">
+                    <label class="btn btn-light mb-0" title="Bilgisayardan yükle"><i class="bx bx-upload"></i><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden data-yukle="#@id"></label>
+                </div>
+                <img src="@v" alt="" class="y-onizleme mt-2@(string.IsNullOrEmpty(v as string) ? " d-none" : "")" data-onizleme="#@id">
+            }
+            else
+            {
+                var tip = a.Tur switch { "sayi" => "number", "eposta" => "email", "parola" => "password", _ => "text" };
+                var deger = a.Tur == "parola" ? "" : v is decimal d ? d.ToString(tr) : Convert.ToString(v, tr);
+                <input class="form-control" type="@tip" id="@id" name="@a.Ad" value="@deger" required="@(a.Zorunlu && a.Tur != "parola")"
+                       maxlength="@(a.Ad == "MetaTitle" ? 70 : (int?)null)" data-sayac="@(a.Ad == "MetaTitle" ? "70" : null)" autocomplete="@(a.Tur == "parola" ? "new-password" : null)">
+            }
+        }
+        @if (a.Ipucu != null) { <div class="form-text">@a.Ipucu</div> }
+    </div>
+}

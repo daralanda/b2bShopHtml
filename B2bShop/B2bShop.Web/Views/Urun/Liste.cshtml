@@ -1,0 +1,158 @@
+@model UrunListeModel
+@{
+    var s = Model.Sonuc;
+    var filtreVar = Model.SeciliMarkalar.Count > 0 || !string.IsNullOrWhiteSpace(Model.Arama);
+    // Kategori filtresi: kategori linkleri mevcut aramayı korur
+    string KatAdres(string url) => url + (string.IsNullOrWhiteSpace(Model.Arama) ? "" : "?q=" + Uri.EscapeDataString(Model.Arama));
+    string MarkaAdres(int id)
+    {
+        var l = Model.SeciliMarkalar.ToList();
+        if (l.Contains(id)) l.Remove(id); else l.Add(id);
+        return Model.Adres(sayfa: 1, marka: l.Count == 0 ? "" : string.Join(",", l));
+    }
+    var aktifAna = Model.Kategori?.Ust ?? Model.Kategori;
+}
+<div class="row" id="listeSatir">
+    <!-- Filtreler: linkler gerçek adreslerdir (arama motoru kategori/marka sayfalarını tarar) -->
+    <aside class="col-lg-3 filtre-sutun" id="filtreSutun">
+        <div class="card filtre-kart">
+            <div class="card-body">
+                <button class="filtre-baslik" type="button" data-bs-toggle="collapse" data-bs-target="#kategoriBolum" aria-expanded="true" aria-controls="kategoriBolum">
+                    Kategoriler <i class="bx bx-chevron-down"></i>
+                </button>
+                <div class="collapse show filtre-bolum" id="kategoriBolum">
+                    <div class="list-group pt-2">
+                        <a class="list-group-item@(Model.Kategori == null && Model.Marka == null ? " active" : "")" href="@KatAdres("/urunler")">Tüm Kategoriler</a>
+                        @foreach (var k in Model.Kategoriler)
+                        {
+                            <a class="list-group-item@(Model.Kategori?.Id == k.Id ? " active" : "")" href="@KatAdres(k.Url)">@k.Ad <span>@k.UrunSayisi</span></a>
+                            @if (aktifAna?.Id == k.Id)
+                            {
+                                foreach (var a in k.AltKategoriler)
+                                {
+                                    <a class="list-group-item alt-kategori@(Model.Kategori?.Id == a.Id ? " active" : "")" href="@KatAdres(a.Url)">@a.Ad <span>@a.UrunSayisi</span></a>
+                                }
+                            }
+                        }
+                    </div>
+                </div>
+                @if (Model.Markalar.Count > 0)
+                {
+                    <button class="filtre-baslik mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#markaBolum" aria-expanded="true" aria-controls="markaBolum">
+                        Markalar <i class="bx bx-chevron-down"></i>
+                    </button>
+                    <div class="collapse show filtre-bolum" id="markaBolum">
+                        <div class="list-group pt-2">
+                            @foreach (var m in Model.Markalar)
+                            {
+                                var secili = Model.SeciliMarkalar.Contains(m.Id);
+                                <a class="list-group-item marka-sec@(secili ? " active" : "")" href="@MarkaAdres(m.Id)" rel="nofollow">
+                                    <i class="bx @(secili ? "bx-checkbox-checked" : "bx-checkbox")"></i><span class="marka-sec-ad">@m.Ad</span><span>@m.UrunSayisi</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </aside>
+
+    <div class="col-lg-9 liste-sutun" id="listeSutun">
+        <h1 class="h4 mb-2">@Model.Baslik</h1>
+
+        @if (Model.Kategori?.AltKategoriler.Count > 0)
+        {
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                @foreach (var a in Model.Kategori.AltKategoriler) { <a class="btn btn-sm btn-light" href="@a.Url">@a.Ad <span class="text-muted">(@a.UrunSayisi)</span></a> }
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body py-2 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light filtre-ac-kapa" id="filtreAcKapa" aria-controls="filtreSutun" aria-expanded="true"><i class="bx bx-filter-alt"></i> <span>Filtreleri Gizle</span></button>
+                    @if (filtreVar) { <a class="btn btn-sm btn-outline-danger" href="@Model.TemelAdres"><i class="bx bx-x"></i> Filtreyi Temizle</a> }
+                    <span class="text-muted">@s.Toplam ürün</span>
+                </div>
+                <form class="d-flex flex-wrap gap-2 align-items-center liste-arac" method="get" action="@Model.TemelAdres">
+                    @if (Model.SeciliMarkalar.Count > 0) { <input type="hidden" name="marka" value="@string.Join(",", Model.SeciliMarkalar)"> }
+                    <input type="search" name="q" value="@Model.Arama" class="form-control form-control-sm" placeholder="Listede ara..." id="listeArama">
+                    <select name="sirala" class="form-select form-select-sm oto-gonder" style="width:auto" aria-label="Sıralama">
+                        <option value="" selected="@(Model.Sirala == "")">En yeni</option>
+                        <option value="ad" selected="@(Model.Sirala == "ad")">Ada göre (A-Z)</option>
+                        <option value="ad-desc" selected="@(Model.Sirala == "ad-desc")">Ada göre (Z-A)</option>
+                        <option value="kod" selected="@(Model.Sirala == "kod")">Ürün koduna göre</option>
+                    </select>
+                    <select name="boyut" class="form-select form-select-sm oto-gonder" style="width:auto" aria-label="Gösterim sayısı">
+                        @foreach (var b in new[] { 24, 48, 96 }) { <option value="@b" selected="@(s.Boyut == b)">@b ürün</option> }
+                    </select>
+                    <div class="btn-group btn-group-sm sutun-secim" role="group" aria-label="Satırdaki ürün sayısı">
+                        @foreach (var c in new[] { 4, 5, 6 }) { <button type="button" class="btn btn-light" data-sutun="@c" title="Satırda @c ürün">@c</button> }
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Görünüm">
+                        <button type="button" class="btn btn-light" data-gorunum="izgara" title="Izgara görünümü" aria-label="Izgara görünümü"><i class="bx bx-grid-alt"></i></button>
+                        <button type="button" class="btn btn-light" data-gorunum="tablo" title="Tablo görünümü" aria-label="Tablo görünümü"><i class="bx bx-list-ul"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (s.Liste.Count == 0)
+        {
+            <div class="card"><div class="card-body text-center text-muted py-5">Aradığınız kriterlere uygun ürün bulunamadı.</div></div>
+        }
+        else
+        {
+            <!-- Izgara -->
+            <div class="urun-izgara" id="urunIzgara">
+                @foreach (var u in s.Liste) { <div class="urun-hucre"><partial name="_UrunKarti" model="u" /></div> }
+            </div>
+            <!-- Tablo (görünüm seçimiyle açılır) -->
+            <div class="card d-none" id="urunTablo">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 urun-tablo">
+                        <thead class="table-light"><tr><th style="width:70px"></th><th>Ürün</th><th>Ürün Kodu</th><th>Marka</th><th>Kategori</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var u in s.Liste)
+                            {
+                                <tr>
+                                    <td><img class="urun-resim tablo-resim" src="@(u.Gorsel ?? "/assets/images/urun-yok.svg")" alt="" loading="lazy" width="56" height="56"></td>
+                                    <td><a href="@u.Url" class="fw-semibold text-dark">@u.Ad</a>@if (u.Yeni) { <span class="badge bg-danger ms-1">Yeni</span> }</td>
+                                    <td data-etiket="Ürün Kodu">@u.Kod</td>
+                                    <td data-etiket="Marka">@u.Marka?.Ad</td>
+                                    <td data-etiket="Kategori">@u.AnaKategori?.Ad</td>
+                                    <td class="text-end text-nowrap"><button type="button" class="btn btn-sm btn-light" data-onizle="@u.Id"><i class="bx bx-show"></i></button> <a href="@u.Url" class="btn btn-sm btn-detay">İncele</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (s.SayfaSayisi > 1)
+            {
+                <div class="sayfalama">
+                    <span class="text-muted small">@((s.Sayfa - 1) * s.Boyut + 1)–@(Math.Min(s.Sayfa * s.Boyut, s.Toplam)) / @s.Toplam ürün</span>
+                    <nav aria-label="Ürün sayfaları">
+                        <ul class="pagination pagination-rounded mb-0">
+                            <li class="page-item@(s.Sayfa == 1 ? " disabled" : "")"><a class="page-link" href="@Model.Adres(sayfa: s.Sayfa - 1)" aria-label="Önceki"><i class="bx bx-chevron-left"></i></a></li>
+                            @{
+                                var bas = Math.Max(1, s.Sayfa - 2); var bit = Math.Min(s.SayfaSayisi, s.Sayfa + 2);
+                                if (bas > 1) { <li class="page-item"><a class="page-link" href="@Model.Adres(sayfa: 1)">1</a></li> if (bas > 2) { <li class="page-item disabled"><span class="page-link">…</span></li> } }
+                                for (var i = bas; i <= bit; i++) { <li class="page-item@(i == s.Sayfa ? " active" : "")"><a class="page-link" href="@Model.Adres(sayfa: i)">@i</a></li> }
+                                if (bit < s.SayfaSayisi) { if (bit < s.SayfaSayisi - 1) { <li class="page-item disabled"><span class="page-link">…</span></li> } <li class="page-item"><a class="page-link" href="@Model.Adres(sayfa: s.SayfaSayisi)">@s.SayfaSayisi</a></li> }
+                            }
+                            <li class="page-item@(s.Sayfa == s.SayfaSayisi ? " disabled" : "")"><a class="page-link" href="@Model.Adres(sayfa: s.Sayfa + 1)" aria-label="Sonraki"><i class="bx bx-chevron-right"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Aciklama) && s.Sayfa == 1)
+        {
+            <!-- Kategori / marka SEO metni (yalnızca 1. sayfada) -->
+            <div class="card mt-3"><div class="card-body seo-metin">@Html.Raw(Model.Aciklama)</div></div>
+        }
+    </div>
+</div>
