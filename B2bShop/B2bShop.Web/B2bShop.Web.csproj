@@ -11,4 +11,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- appsettings.json makineye özel (parolalar): yayın paketine girmez, sunucudaki dosya ezilmez -->
+    <Content Update="appsettings.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
 </Project>

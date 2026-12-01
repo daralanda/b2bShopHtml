@@ -20,7 +20,7 @@ namespace B2bShop.Infrastructure.Service.BildirimService
     /// Yönetici bildirimleri (b2b'deki YoneticiBildirimi gibi). Alıcılar: ilgili ekranı (Mesajlar / Bayilik Başvuruları)
     /// görme yetkisi olan gruplardaki aktif kullanıcılar + Mail Ayarları'ndaki ek adresler. SMTP bilgisi MailSettings tablosunda.
     /// </summary>
-    public class BildirimService(ShopDbContext db, Microsoft.Extensions.Configuration.IConfiguration config) : IBildirimService
+    public class BildirimService(ShopDbContext db, Microsoft.Extensions.Configuration.IConfiguration config, MailParola parola) : IBildirimService
     {
         public const string MesajlarSayfasi = "/yonetim/mesaj";
         public const string BasvurularSayfasi = "/yonetim/basvuru";
@@ -62,7 +62,7 @@ namespace B2bShop.Infrastructure.Service.BildirimService
                 var alicilar = Alicilar(sayfa, ayar);
                 if (alicilar.Count == 0) return;
                 var html = govde(null);
-                _ = Task.Run(() => MailGonderici.GonderAsync(ayar.Host, ayar.Port, ayar.EnableSsl, ayar.Email, ayar.Password,
+                _ = Task.Run(() => MailGonderici.GonderAsync(ayar.Host, ayar.Port, ayar.EnableSsl, ayar.Email, parola.Coz(ayar.Password),
                     ayar.SenderName ?? "", alicilar, konu, html));
             }
             catch (Exception ex) { HataKaydi.Yaz(ex, "Bildirim hazırlanamadı: " + konu); }
@@ -88,7 +88,7 @@ namespace B2bShop.Infrastructure.Service.BildirimService
             if (ayar == null) return (false, "Önce mail ayarlarını kaydedin (aktif olmalı).");
             var liste = string.IsNullOrWhiteSpace(alici) ? Alicilar(MesajlarSayfasi, ayar) : [alici.Trim()];
             if (liste.Count == 0) return (false, "Alıcı yok: test adresi girin ya da Mesajlar ekranını gören bir kullanıcı ekleyin.");
-            var ok = await MailGonderici.GonderAsync(ayar.Host, ayar.Port, ayar.EnableSsl, ayar.Email, ayar.Password, ayar.SenderName ?? "",
+            var ok = await MailGonderici.GonderAsync(ayar.Host, ayar.Port, ayar.EnableSsl, ayar.Email, parola.Coz(ayar.Password), ayar.SenderName ?? "",
                 liste, "Test maili — Vitrin Yönetimi", Sablon("Test maili", [("Sunucu", $"{ayar.Host}:{ayar.Port}"), ("Gönderen", ayar.Email)], "Mail ayarları çalışıyor.", "/yonetim", SiteAdresi));
             return ok ? (true, "Test maili gönderildi: " + string.Join(", ", liste)) : (false, "Gönderilemedi. Sunucu, port, SSL, kullanıcı ve parolayı kontrol edin (ayrıntı: App_Data/Logs).");
         }

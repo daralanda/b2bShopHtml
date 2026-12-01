@@ -22,6 +22,20 @@
                 <button type="submit" form="yTest" class="btn btn-dark w-100" style="color:#fbd754"><i class="bx bx-send"></i> Gönder</button>
             </div>
         </div>
+        @if (Model.Kaydet)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-2"><i class="bx bx-import"></i> b2b'den getir</h5>
+                    <p class="small text-muted">b2b'deki SMTP ayarlarını (sunucu, port, SSL, e-posta, parola) buraya kopyalar. Gönderen adı ve ek bildirim adresleri korunur.</p>
+                    <form class="ajax-form" id="yB2b" method="post" action="/yonetim/mail/b2bden" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div class="alert alert-danger d-none" data-form-hata></div>
+                    </form>
+                    <button type="submit" form="yB2b" class="btn btn-outline-dark w-100"><i class="bx bx-import"></i> Mail ayarlarını b2b'den getir</button>
+                </div>
+            </div>
+        }
         <div class="card">
             <div class="card-body small text-muted">
                 <b class="text-dark">Kimlere gider?</b>

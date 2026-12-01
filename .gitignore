@@ -1,8 +1,12 @@
-KARE202643.pdf
+﻿KARE202643.pdf
 **/appsettings.Local.json
+B2bShop/B2bShop.Web/appsettings.json
+B2bShop/B2bShop.Web/appsettings.Development.json
 **/bin/
 **/obj/
 **/App_Data/
 .vs/
 ~$*
 **/wwwroot/uploads/
+*.user
+*.pubxml.user

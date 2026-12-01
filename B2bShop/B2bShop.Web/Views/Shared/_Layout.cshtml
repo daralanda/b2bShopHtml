@@ -1,5 +1,6 @@
 @inject B2bShop.Infrastructure.Service.IcerikService.IIcerikService Icerik
 @inject B2bShop.Infrastructure.Service.KatalogService.IKatalogService Katalog
+@inject Microsoft.Extensions.Configuration.IConfiguration Ayarlar
 @{
     var seo = ViewData["Seo"] as SayfaSeo ?? new SayfaSeo { Baslik = "Kare El Aletleri" };
     var ayar = Icerik.Ayarlar();
@@ -59,7 +60,7 @@
     {
         <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(j, jsonAyar).Replace("</", "<\\/"))</script>
     }
-    @if (!string.IsNullOrEmpty(ayar.OrganizationJsonLd)) { <script type="application/ld+json">@Html.Raw(ayar.OrganizationJsonLd)</script> }
+    @if (!string.IsNullOrEmpty(ayar.OrganizationJsonLd)) { <script type="application/ld+json">@Html.Raw(ayar.OrganizationJsonLd.Replace("</", "<\\/"))</script> }
     @if (!string.IsNullOrEmpty(ayar.GoogleAnalyticsId))
     {
         <script async src="https://www.googletagmanager.com/gtag/js?id=@ayar.GoogleAnalyticsId"></script>
@@ -90,9 +91,9 @@
                         </form>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-2 pe-3">
+                <div class="d-flex align-items-center gap-2 pe-3 ps-3 ps-md-4">
                     <button type="button" class="btn header-item d-md-none" id="headerAramaMobilBtn" aria-label="Ürün ara"><i class="bx bx-search-alt-2 font-size-22"></i></button>
-                    <a href="/bayi-basvurusu" class="shop-kayit-btn"><i class="bx bx-user-plus me-1"></i><span>Kayıt Ol</span></a>
+                    <a href="@((Ayarlar["B2b:ResimAdresi"] ?? "https://b2b.kareelaletleri.com").TrimEnd('/'))/Register" class="shop-kayit-btn" rel="noopener"><i class="bx bx-user-plus me-1"></i><span>Kayıt Ol</span></a>
                     <a href="@b2b/login" class="shop-b2b-btn" target="_blank" rel="noopener nofollow"><i class="bx bx-log-in-circle me-1"></i><span>Bayi Girişi</span></a>
                     <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content" aria-label="Menü"><i class="fa fa-fw fa-bars"></i></button>
                 </div>

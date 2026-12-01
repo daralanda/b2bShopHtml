@@ -46,5 +46,7 @@ namespace B2bShop.Web.Models
         public string? Hata { get; set; }
         public bool Kurulum { get; set; }
         public string AdSoyad { get; set; } = "";
+        public string? Anahtar { get; set; }
+        public bool AnahtarGerekli { get; set; }
     }
 }

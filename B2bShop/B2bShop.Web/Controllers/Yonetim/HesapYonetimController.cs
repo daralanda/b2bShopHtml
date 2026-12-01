@@ -12,13 +12,32 @@ namespace B2bShop.Web.Controllers.Yonetim
     /// <summary>Yönetim girişi. Hiç kullanıcı yoksa ilk açılışta yönetici hesabı oluşturulur (kurulum).</summary>
     [Route("yonetim")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public class HesapYonetimController(IYonetimService servis) : Controller
+    public class HesapYonetimController(IYonetimService servis, IConfiguration config) : Controller
     {
+        /// <summary>
+        /// İlk kurulum (hiç kullanıcı yokken ilk yöneticiyi oluşturma) herkese açık olmasın: yalnızca sunucunun kendisinden
+        /// (localhost) ya da appsettings "Yonetim:KurulumAnahtari" ile girilen anahtarla yapılabilir.
+        /// </summary>
+        private bool KurulumIzni(string? anahtar)
+        {
+            var beklenen = config["Yonetim:KurulumAnahtari"];
+            // Anahtar tanımlıysa her zaman anahtar istenir (ters proxy arkasında istek "localhost"tan geliyor görünebilir).
+            // Tanımlı değilse yalnızca sunucunun kendisinden kurulum yapılabilir.
+            if (string.IsNullOrEmpty(beklenen))
+            {
+                var ip = HttpContext.Connection.RemoteIpAddress;
+                return ip != null && System.Net.IPAddress.IsLoopback(ip);
+            }
+            return !string.IsNullOrEmpty(beklenen) && !string.IsNullOrEmpty(anahtar) &&
+                   System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(beklenen), System.Text.Encoding.UTF8.GetBytes(anahtar));
+        }
+
         [HttpGet("giris")]
         public IActionResult Giris(string? donus)
         {
             Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
-            return View("~/Views/Yonetim/Giris.cshtml", new GirisModel { Donus = donus, Kurulum = !servis.KullaniciVar() });
+            var kurulum = !servis.KullaniciVar();
+            return View("~/Views/Yonetim/Giris.cshtml", new GirisModel { Donus = donus, Kurulum = kurulum, AnahtarGerekli = kurulum && !KurulumIzni(null) });
         }
 
         [HttpPost("giris"), ValidateAntiForgeryToken, EnableRateLimiting("giris")]
@@ -28,6 +47,12 @@ namespace B2bShop.Web.Controllers.Yonetim
             User? u;
             if (m.Kurulum)
             {
+                if (!KurulumIzni(m.Anahtar))
+                {
+                    m.AnahtarGerekli = true; m.Parola = "";
+                    m.Hata = "İlk kurulum için kurulum anahtarı gerekli (appsettings: Yonetim:KurulumAnahtari) ya da sunucunun kendisinden açın.";
+                    return View("~/Views/Yonetim/Giris.cshtml", m);
+                }
                 // İlk kurulum: girilen bilgilerle ilk yönetici oluşturulur
                 var r = servis.KullaniciKaydet(new User { FullName = m.AdSoyad, Email = m.Eposta, IsActive = true, RoleId = servis.Liste<Role>().OrderBy(x => x.RoleId).Select(x => (int?)x.RoleId).FirstOrDefault() }, m.Parola);
                 if (!r.State) { m.Hata = r.Message; m.Parola = ""; return View("~/Views/Yonetim/Giris.cshtml", m); }

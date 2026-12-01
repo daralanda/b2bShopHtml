@@ -1,26 +1,35 @@
-using System.Net;
-using System.Net.Mail;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
 
 namespace B2bShop.Plugin
 {
-    /// <summary>SMTP ile HTML mail (b2b'deki MailPlugin ile aynı mantık, birden fazla alıcı)</summary>
+    /// <summary>
+    /// SMTP ile HTML mail (birden fazla alıcı). MailKit kullanılır: .NET'in SmtpClient'ı 465 (doğrudan SSL) portunu
+    /// desteklemez ve zaman aşımına düşer. Port 465 → bağlanırken SSL, diğerleri → SSL açıksa STARTTLS.
+    /// </summary>
     public static class MailGonderici
     {
+        public static SecureSocketOptions Guvenlik(int port, bool ssl) =>
+            port == 465 ? SecureSocketOptions.SslOnConnect : ssl ? SecureSocketOptions.StartTls : SecureSocketOptions.StartTlsWhenAvailable;
+
         public static async Task<bool> GonderAsync(string host, int port, bool ssl, string kullanici, string parola,
             string gonderenAdi, IEnumerable<string> alicilar, string konu, string htmlGovde)
         {
             try
             {
-                using var smtp = new SmtpClient(host, port) { EnableSsl = ssl, Credentials = new NetworkCredential(kullanici, parola), Timeout = 20000 };
-                using var mesaj = new MailMessage
-                {
-                    From = new MailAddress(kullanici, string.IsNullOrWhiteSpace(gonderenAdi) ? kullanici : gonderenAdi),
-                    Subject = konu, Body = htmlGovde, IsBodyHtml = true,
-                    BodyEncoding = System.Text.Encoding.UTF8, SubjectEncoding = System.Text.Encoding.UTF8
-                };
-                foreach (var a in alicilar) mesaj.To.Add(a);
+                var mesaj = new MimeMessage();
+                mesaj.From.Add(new MailboxAddress(string.IsNullOrWhiteSpace(gonderenAdi) ? kullanici : gonderenAdi, kullanici));
+                foreach (var a in alicilar) if (!string.IsNullOrWhiteSpace(a)) mesaj.To.Add(MailboxAddress.Parse(a.Trim()));
                 if (mesaj.To.Count == 0) return false;
-                await smtp.SendMailAsync(mesaj);
+                mesaj.Subject = konu;
+                mesaj.Body = new BodyBuilder { HtmlBody = htmlGovde }.ToMessageBody();
+
+                using var smtp = new SmtpClient { Timeout = 20000 };
+                await smtp.ConnectAsync(host, port, Guvenlik(port, ssl));
+                await smtp.AuthenticateAsync(kullanici, parola);
+                await smtp.SendAsync(mesaj);
+                await smtp.DisconnectAsync(true);
                 return true;
             }
             catch (Exception ex)

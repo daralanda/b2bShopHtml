@@ -17,10 +17,10 @@
     'use strict';
 
     var CDN = {
-        pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
-        worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
-        pageflip: 'https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js',
-        jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
+        pdfjs: '/assets/libs/pdfjs/pdf.min.js',
+        worker: '/assets/libs/pdfjs/pdf.worker.min.js',
+        pageflip: '/assets/libs/page-flip/page-flip.browser.js',
+        jszip: '/assets/libs/jszip/jszip.min.js'
     };
 
     var VARSAYILAN = {
@@ -89,7 +89,16 @@
         '.dk-cubuk{width:220px;height:6px;border-radius:3px;background:#dee2e6;overflow:hidden}',
         '.dk-cubuk i{display:block;height:100%;width:0;background:#fbd754;transition:width .2s}',
         '.dk-ipucu{font-size:12px;color:#74788d;text-align:center;margin-top:.5rem}',
-        '@media (max-width:575.98px){.dk-sahne{padding:.5rem;min-height:400px}}'
+        '.dk-ara{position:relative}',
+        '.dk-ara input{width:200px;height:38px;border:1px solid #ced4da;border-radius:.375rem;padding:0 .6rem 0 2rem}',
+        '.dk-ara>i{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:#74788d;font-size:16px}',
+        '.dk-sonuc{position:absolute;right:0;top:calc(100% + 4px);width:340px;max-width:90vw;max-height:360px;overflow:auto;background:#fff;border:1px solid #e3e6ec;border-radius:.5rem;box-shadow:0 .5rem 1.25rem rgba(18,38,63,.15);z-index:50;font-size:13px}',
+        '.dk-sonuc button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f1f2f5;background:#fff;padding:.5rem .75rem;cursor:pointer}',
+        '.dk-sonuc button:hover{background:#fff8dc}',
+        '.dk-sonuc b{display:block;font-size:12px;color:#74788d;margin-bottom:2px}',
+        '.dk-sonuc mark{background:#fbd754;padding:0}',
+        '.dk-sonuc .dk-bilgi{padding:.6rem .75rem;color:#74788d}',
+        '@media (max-width:575.98px){.dk-sahne{padding:.5rem;min-height:400px}.dk-ara,.dk-ara input{width:100%}.dk-dugmeler{flex-wrap:wrap}}'
     ].join('');
     function stilEkle() {
         if (document.getElementById('dk-stil')) return;
@@ -125,6 +134,7 @@
         arac.appendChild(el('h4', 'dk-baslik', kacis(s.baslik)));
         var d = el('div', 'dk-dugmeler');
         d.innerHTML =
+            (typeof s.pdf === 'string' ? '<div class="dk-ara"><i class="bx bx-search"></i><input type="search" placeholder="Katalogda ara..." aria-label="Katalogda ara" autocomplete="off"><div class="dk-sonuc" hidden></div></div>' : '') +
             '<button type="button" data-dk="onceki" title="Önceki sayfa" aria-label="Önceki sayfa"><i class="bx bx-chevron-left"></i></button>' +
             '<span class="dk-no">-</span>' +
             '<button type="button" data-dk="sonraki" title="Sonraki sayfa" aria-label="Sonraki sayfa"><i class="bx bx-chevron-right"></i></button>' +
@@ -151,10 +161,69 @@
             else if (is === 'sonraki') self.sonraki();
             else if (is === 'tam') self.tamEkran();
         });
+        var ara = d.querySelector('.dk-ara input');
+        if (ara) {
+            var sonuc = d.querySelector('.dk-sonuc'), zaman;
+            ara.addEventListener('input', function () { clearTimeout(zaman); zaman = setTimeout(function () { self._ara(ara.value, sonuc); }, 300); });
+            ara.addEventListener('keydown', function (e) { if (e.key === 'Escape') { sonuc.hidden = true; ara.blur(); } e.stopPropagation(); });
+            sonuc.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-no]'); if (!b) return;
+                self.sayfayaGit(parseInt(b.getAttribute('data-no'), 10)); sonuc.hidden = true;
+            });
+            document.addEventListener('click', function (e) { if (!e.target.closest('.dk-ara')) sonuc.hidden = true; });
+            ara.addEventListener('focus', function () { if (sonuc.innerHTML) sonuc.hidden = false; });
+        }
         d.querySelector('.dk-git').addEventListener('change', function () {
             var no = parseInt(this.value, 10);
             if (no >= 1 && no <= self.toplam) self.sayfayaGit(no);
             this.value = '';
+        });
+    };
+
+    // ---- katalog içinde arama: PDF metni ilk aramada bir kez çıkarılır, sayfa sayfa önbellekte tutulur ----
+    function kucuk(s) { return String(s || '').toLocaleLowerCase('tr-TR'); }
+    Katalog.prototype._metinler = function (ilerleme) {
+        var self = this;
+        if (this._metinIs) return this._metinIs;
+        this._metinIs = bagimliliklar(true).then(function () {
+            return self.pdf || global.pdfjsLib.getDocument(self.s.pdf).promise.then(function (p) { self.pdf = p; return p; });
+        }).then(function (pdf) {
+            var metin = [], zincir = Promise.resolve();
+            for (var n = 1; n <= pdf.numPages; n++) (function (no) {
+                zincir = zincir.then(function () {
+                    return pdf.getPage(no).then(function (p) { return p.getTextContent(); }).then(function (tc) {
+                        metin[no - 1] = tc.items.map(function (i) { return i.str; }).join(' ').replace(/\s+/g, ' ');
+                        if (ilerleme) ilerleme(no, pdf.numPages);
+                    });
+                });
+            })(n);
+            return zincir.then(function () { return metin; });
+        });
+        this._metinIs.catch(function () { self._metinIs = null; });
+        return this._metinIs;
+    };
+    Katalog.prototype._ara = function (sorgu, kutu) {
+        var q = kucuk(sorgu).trim(), self = this, sira = (this._araSira = (this._araSira || 0) + 1);
+        if (q.length < 2) { kutu.hidden = true; kutu.innerHTML = ''; return; }
+        kutu.hidden = false;
+        if (!this._metinHazir) kutu.innerHTML = '<div class="dk-bilgi">Katalog taranıyor...</div>';
+        this._metinler(function (no, top) {
+            if (sira === self._araSira) kutu.innerHTML = '<div class="dk-bilgi">Katalog taranıyor... %' + Math.round(no / top * 100) + '</div>';
+        }).then(function (metin) {
+            self._metinHazir = true;
+            if (sira !== self._araSira) return;
+            var html = '', adet = 0;
+            metin.forEach(function (m, i) {
+                var k = kucuk(m), yer = k.indexOf(q);
+                if (yer < 0) return;
+                var say = k.split(q).length - 1; adet += say;
+                var bas = Math.max(0, yer - 40), son = Math.min(m.length, yer + q.length + 60);
+                html += '<button type="button" data-no="' + (i + 1) + '"><b>Sayfa ' + (i + 1) + (say > 1 ? ' · ' + say + ' eşleşme' : '') + '</b>' +
+                    (bas > 0 ? '…' : '') + kacis(m.slice(bas, yer)) + '<mark>' + kacis(m.substr(yer, q.length)) + '</mark>' + kacis(m.slice(yer + q.length, son)) + (son < m.length ? '…' : '') + '</button>';
+            });
+            kutu.innerHTML = html || '<div class="dk-bilgi">Sonuç bulunamadı. (Taranmış/resim PDF\'lerde metin araması yapılamaz.)</div>';
+        }).catch(function () {
+            if (sira === self._araSira) kutu.innerHTML = '<div class="dk-bilgi">Arama yapılamadı.</div>';
         });
     };
 

@@ -10,7 +10,7 @@ namespace B2bShop.Web.Controllers.Yonetim
     /// Alıcılar: Mesajlar / Bayilik Başvuruları ekranını görme yetkisi olan kullanıcılar + ek adresler.
     /// </summary>
     [Route("yonetim/mail")]
-    public class MailYonetimController(IBildirimService bildirim) : CrudController<MailSetting>
+    public class MailYonetimController(IBildirimService bildirim, MailParola mailParola) : CrudController<MailSetting>
     {
         protected override string Baslik => "Mail Ayarları";
         protected override string Rota => "/yonetim/mail";
@@ -49,11 +49,48 @@ namespace B2bShop.Web.Controllers.Yonetim
             k.EnableSsl = Request.Form["EnableSsl"].Contains("true");
             k.IsActive = Request.Form["IsActive"].Contains("true");
             var parola = Request.Form["YeniParola"].ToString();
-            if (!string.IsNullOrEmpty(parola)) k.Password = parola;
+            if (!string.IsNullOrEmpty(parola)) k.Password = mailParola.Sifrele(parola);
+            else if (!string.IsNullOrEmpty(k.Password)) k.Password = mailParola.Sifrele(k.Password);   // eski düz metin kayıt varsa şifrelenir
             if (string.IsNullOrWhiteSpace(k.Host) || string.IsNullOrWhiteSpace(k.Email)) return Sonuc(false, "Sunucu ve e-posta zorunludur.", Rota);
             if (string.IsNullOrEmpty(k.Password)) return Sonuc(false, "Parola girin.", Rota);
             var r = Servis.Kaydet(k, k.MailSettingId);
             return Sonuc(r.State, r.Message, Rota);
+        }
+
+        /// <summary>b2b veritabanındaki MailSettings kaydını kopyalar (parola şifrelenerek). Gönderen adı / ek adresler korunur.</summary>
+        [HttpPost("b2bden"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> B2bden([FromServices] IConfiguration ayarlar)
+        {
+            var mevcut = Servis.Liste<MailSetting>().OrderBy(x => x.MailSettingId).FirstOrDefault();
+            if (!(mevcut == null ? (Yetki?.Ekle ?? true) : (Yetki?.Duzenle ?? true))) return Sonuc(false, "Bu işlem için yetkiniz yok.", Rota);
+            var baglanti = ayarlar.GetConnectionString("B2bConnection");
+            if (string.IsNullOrWhiteSpace(baglanti)) return Sonuc(false, "b2b bağlantısı tanımlı değil.", Rota);
+            try
+            {
+                await using var db = new Microsoft.Data.SqlClient.SqlConnection(baglanti);
+                await db.OpenAsync();
+                await using var cmd = new Microsoft.Data.SqlClient.SqlCommand("SELECT TOP 1 Host, Port, Email, Password, EnableSsl FROM dbo.MailSettings ORDER BY MailSettingId", db);
+                await using var r = await cmd.ExecuteReaderAsync();
+                if (!await r.ReadAsync()) return Sonuc(false, "b2b'de mail ayarı bulunamadı.", Rota);
+                var k = mevcut != null ? Servis.Getir<MailSetting>(mevcut.MailSettingId)! : YeniKayit();
+                if (mevcut == null) { k.SenderName = "Kare El Aletleri"; }
+                k.Host = r.GetString(0);
+                k.Port = Convert.ToInt32(r.GetValue(1));
+                k.Email = r.GetString(2);
+                k.Password = mailParola.Sifrele(r.IsDBNull(3) ? "" : r.GetString(3));
+                k.EnableSsl = !r.IsDBNull(4) && Convert.ToBoolean(r.GetValue(4));
+                var s = Servis.Kaydet(k, k.MailSettingId);
+                return Sonuc(s.State, s.State ? "Mail ayarları b2b'den getirildi." : s.Message, Rota);
+            }
+            catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 229)
+            {
+                return Sonuc(false, "b2b bağlantı kullanıcısının MailSettings tablosunu okuma yetkisi yok (salt okunur vitrin kullanıcısı). Ayarları elle girin.", Rota);
+            }
+            catch (Exception ex)
+            {
+                B2bShop.Plugin.HataKaydi.Yaz(ex, "Mail ayarları b2b'den getirilemedi");
+                return Sonuc(false, "Mail ayarları b2b'den getirilemedi.", Rota);
+            }
         }
 
         [HttpPost("test"), ValidateAntiForgeryToken]

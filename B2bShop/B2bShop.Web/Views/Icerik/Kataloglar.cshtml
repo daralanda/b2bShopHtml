@@ -1,16 +1,45 @@
 @model IReadOnlyList<Catalog>
-<h1 class="shop-baslik h4 mt-0">Dijital Kataloglar</h1>
-<div class="row g-3">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="shop-baslik h4 m-0">Dijital Kataloglar</h1>
+    <div class="katalog-ara">
+        <i class="bx bx-search"></i>
+        <input type="search" id="katalogAra" class="form-control" placeholder="Katalog ara..." aria-label="Katalog ara" autocomplete="off">
+    </div>
+</div>
+<div class="row g-3" id="katalogListe">
     @foreach (var c in Model)
     {
-        <div class="col-6 col-md-4 col-xl-3">
-            <a class="katalog-kart" href="/katalog/@c.Slug">
-                <span class="kapak">
+        <div class="col-6 col-md-4 col-xl-3" data-ara="@c.Title.ToLower(new System.Globalization.CultureInfo("tr-TR"))">
+            <div class="katalog-kart">
+                <a class="kapak" href="/katalog/@c.Slug">
                     <img src="@(c.CoverUrl ?? c.PageFolder + "/sayfa-001.jpg")" alt="@c.Title kapak" loading="lazy">
                     <span class="ac"><i class="bx bx-book-open"></i> Kataloğu Aç</span>
-                </span>
-                <span class="bilgi"><b>@c.Title</b><small>@c.PageCount sayfa</small></span>
-            </a>
+                </a>
+                @if (!string.IsNullOrEmpty(c.PdfUrl))
+                {
+                    <a class="katalog-indir" href="@c.PdfUrl" download title="@c.Title PDF indir"><i class="bx bx-download"></i> PDF İndir</a>
+                }
+                <a class="bilgi" href="/katalog/@c.Slug"><b>@c.Title</b><small>@c.PageCount sayfa</small></a>
+            </div>
         </div>
     }
 </div>
+<p id="katalogYok" class="text-muted d-none mt-3">Aramanıza uygun katalog bulunamadı.</p>
+
+@section Scripts {
+<script>
+    // Katalog adına göre anında filtre (Türkçe harf duyarlı)
+    (function () {
+        var kutu = document.getElementById('katalogAra'), yok = document.getElementById('katalogYok');
+        var kartlar = document.querySelectorAll('#katalogListe [data-ara]');
+        kutu.addEventListener('input', function () {
+            var q = kutu.value.trim().toLocaleLowerCase('tr-TR'), say = 0;
+            kartlar.forEach(function (k) {
+                var g = !q || k.dataset.ara.indexOf(q) > -1;
+                k.classList.toggle('d-none', !g); if (g) say++;
+            });
+            yok.classList.toggle('d-none', say > 0);
+        });
+    })();
+</script>
+}

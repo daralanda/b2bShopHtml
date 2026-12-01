@@ -130,7 +130,7 @@ namespace B2bShop.Web.Controllers
         }
 
         /// <summary>Header araması: ürün adı, kodu ve markada arar; ilk 8 sonuç ve toplam (fiyat/stok yok)</summary>
-        [HttpGet("/api/arama")]
+        [HttpGet("/api/arama"), Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("api")]
         public IActionResult Arama(string? q)
         {
             q = (q ?? "").Trim();
@@ -144,7 +144,7 @@ namespace B2bShop.Web.Controllers
         }
 
         /// <summary>Hızlı önizleme modalı için ürün bilgisi (fiyat/stok yok)</summary>
-        [HttpGet("/api/urun/{id:int}")]
+        [HttpGet("/api/urun/{id:int}"), Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("api")]
         [ResponseCache(Duration = 300)]
         public IActionResult Onizle(int id)
         {

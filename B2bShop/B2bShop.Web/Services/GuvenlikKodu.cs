@@ -19,20 +19,33 @@ namespace B2bShop.Web.Services
         public string Yeni()
         {
             var kod = new string(Enumerable.Range(0, 5).Select(_ => Harfler[RandomNumberGenerator.GetInt32(Harfler.Length)]).ToArray());
-            return _koruma.Protect(kod + "|" + Guid.NewGuid().ToString("N"), TimeSpan.FromMinutes(10));
+            return _koruma.Protect(kod + "|" + Guid.NewGuid().ToString("N") + "|" + DateTime.UtcNow.Ticks, TimeSpan.FromMinutes(10));
         }
 
-        private string? Coz(string? belirtec)
+        private string? Coz(string? belirtec) => Parcala(belirtec)?.Kod;
+
+        private (string Kod, DateTime Uretim)? Parcala(string? belirtec)
         {
             if (string.IsNullOrEmpty(belirtec)) return null;
-            try { return _koruma.Unprotect(belirtec).Split('|')[0]; } catch { return null; }
+            try
+            {
+                var p = _koruma.Unprotect(belirtec).Split('|');
+                var zaman = p.Length > 2 && long.TryParse(p[2], out var t) ? new DateTime(t, DateTimeKind.Utc) : DateTime.MinValue;
+                return (p[0], zaman);
+            }
+            catch { return null; }
         }
+
+        /// <summary>Form, kod üretildikten bu süre geçmeden gönderilirse bot sayılır (insan formu bu kadar hızlı dolduramaz)</summary>
+        private static readonly TimeSpan EnAzSure = TimeSpan.FromSeconds(3);
 
         /// <summary>Girilen kod doğru mu? Doğru da yanlış da olsa belirteç bir daha kullanılamaz.</summary>
         public bool Dogrula(string? belirtec, string? girilen)
         {
-            var kod = Coz(belirtec);
-            if (kod == null || cache.TryGetValue("captcha:" + belirtec, out _)) return false;
+            var b = Parcala(belirtec);
+            if (b == null || cache.TryGetValue("captcha:" + belirtec, out _)) return false;
+            var kod = b.Value.Kod;
+            if (DateTime.UtcNow - b.Value.Uretim < EnAzSure) return false;
             cache.Set("captcha:" + belirtec, true, TimeSpan.FromMinutes(11));
             return string.Equals(kod, (girilen ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
         }

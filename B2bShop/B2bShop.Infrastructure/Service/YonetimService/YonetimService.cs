@@ -64,6 +64,19 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                     if (s.Slug.Length == 0) return new() { State = false, Message = "Adres (slug) boş olamaz." };
                     s.UpdatedDate = DateTime.Now;
                 }
+                // Sitede HTML olarak basılan alanlar temizlenir (XSS)
+                switch (kayit)
+                {
+                    case ContentPage hp: hp.Content = IcerikTemizleyici.Html(hp.Content) ?? ""; break;
+                    case Category hc: hc.Description = IcerikTemizleyici.Html(hc.Description); break;
+                    case Brand hb: hb.Description = IcerikTemizleyici.Html(hb.Description); break;
+                    case SiteSetting ss:
+                        ss.MapEmbed = IcerikTemizleyici.Harita(ss.MapEmbed, out var h1);
+                        if (h1 != null) return new() { State = false, Message = h1 };
+                        ss.OrganizationJsonLd = IcerikTemizleyici.JsonLd(ss.OrganizationJsonLd, out var h2);
+                        if (h2 != null) return new() { State = false, Message = h2 };
+                        break;
+                }
                 // Sayfa adresi kökte (/hakkimizda): sabit adreslerle ve ürün adresleriyle çakışmasın
                 if (kayit is ContentPage cp && SlugHatasi(cp.Slug, sayfaId: id) is string sh) return new() { State = false, Message = sh };
                 // Kategori: en fazla 2 kırılım

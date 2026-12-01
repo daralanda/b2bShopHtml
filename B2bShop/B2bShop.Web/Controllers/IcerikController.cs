@@ -62,7 +62,7 @@ namespace B2bShop.Web.Controllers
         }
 
         /// <summary>Güvenlik kodu görseli (SVG). "yeni=1" ile yeni kod ve belirteç (JSON) verir.</summary>
-        [HttpGet("/guvenlik-kodu")]
+        [HttpGet("/guvenlik-kodu"), EnableRateLimiting("api")]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult GuvenlikKoduGorsel(string? t, bool yeni = false)
         {

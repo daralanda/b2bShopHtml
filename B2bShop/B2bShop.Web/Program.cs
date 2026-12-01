@@ -9,9 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Gizli ayarlar (bağlantı cümleleri) depoda tutulmaz: appsettings.Local.json (git'e girmez) ya da ortam değişkenleri
-// (ConnectionStrings__ShopConnection, ConnectionStrings__B2bConnection). Ortam değişkeni önceliklidir.
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
+// Tüm ayarlar tek dosyada: appsettings.json (parola içerdiği için git'e girmez).
+// Ortam değişkenleri (ConnectionStrings__ShopConnection vb.) dosyadaki değerin önüne geçer.
 builder.Configuration.AddEnvironmentVariables();
 
 B2bShop.Plugin.HataKaydi.Klasor = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "Logs");
@@ -27,6 +26,7 @@ builder.Services.AddSingleton<IKatalogService, KatalogService>();
 builder.Services.AddScoped<IIcerikService, IcerikService>();
 builder.Services.AddScoped<IFormService, FormService>();
 builder.Services.AddScoped<B2bShop.Infrastructure.Service.BildirimService.IBildirimService, B2bShop.Infrastructure.Service.BildirimService.BildirimService>();
+builder.Services.AddSingleton<B2bShop.Infrastructure.Service.BildirimService.MailParola>();
 builder.Services.AddSingleton<B2bShop.Web.Services.GuvenlikKodu>();
 builder.Services.AddScoped<B2bShop.Infrastructure.Service.YonetimService.IYonetimService, B2bShop.Infrastructure.Service.YonetimService.YonetimService>();
 builder.Services.AddScoped<B2bShop.Infrastructure.Service.YetkiService.IYetkiService, B2bShop.Infrastructure.Service.YetkiService.YetkiService>();
@@ -41,7 +41,7 @@ builder.Services.AddAuthentication("Yonetim").AddCookie("Yonetim", o =>
     o.Cookie.Name = "KareVitrin_Yonetim";
     o.Cookie.HttpOnly = true;
     o.Cookie.SameSite = SameSiteMode.Strict;
-    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;   // canlıda yalnızca HTTPS
     o.ExpireTimeSpan = TimeSpan.FromHours(8);
     o.SlidingExpiration = true;
 });
@@ -59,6 +59,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("giris", h => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         h.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5) }));
+    // Açık API'ler (arama önerisi, önizleme, güvenlik kodu): IP başına dakikada 120 istek
+    o.AddPolicy("api", h => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        h.Connection.RemoteIpAddress?.ToString() ?? "?",
+        _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy("form", h => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         h.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
@@ -73,6 +77,17 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 app.UseResponseCompression();
+// Güvenlik başlıkları: MIME koklama yok, site başka sitede çerçeveye alınamaz, yönlendiren bilgisi sınırlı, kamera/mikrofon/konum kapalı
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "SAMEORIGIN";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+    h["Content-Security-Policy"] = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'";
+    await next();
+});
 app.UseStatusCodePagesWithReExecute("/hata/{0}");
 app.UseMiddleware<YonlendirmeMiddleware>();   // 404 olan eski adresler UrlRedirects tablosuna göre 301
 app.UseStaticFiles(new StaticFileOptions

@@ -22,6 +22,10 @@
                 <input type="hidden" name="Donus" value="@Model.Donus">
                 @if (Model.Kurulum)
                 {
+                    if (Model.AnahtarGerekli)
+                    {
+                        <div class="mb-3"><label class="form-label" for="gAnahtar">Kurulum anahtarı</label><input id="gAnahtar" name="Anahtar" type="password" class="form-control" required autocomplete="off"><div class="form-text">Sunucudaki appsettings dosyasında <code>Yonetim:KurulumAnahtari</code>.</div></div>
+                    }
                     <div class="mb-3"><label class="form-label" for="gAd">Ad Soyad</label><input id="gAd" name="AdSoyad" value="@Model.AdSoyad" class="form-control" required></div>
                 }
                 <div class="mb-3"><label class="form-label" for="gEposta">E-posta</label><input id="gEposta" name="Eposta" type="email" value="@Model.Eposta" class="form-control" required autocomplete="username" autofocus></div>

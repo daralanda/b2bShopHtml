@@ -211,8 +211,8 @@
 // formdaki klasör / sayfa sayısı / oran / kapak / PDF adresi / başlık alanları doldurulur. Kayıt "Kaydet" ile yapılır.
 (function ($) {
     'use strict';
-    var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
-    var WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    var PDFJS = '/assets/libs/pdfjs/pdf.min.js';
+    var WORKER = '/assets/libs/pdfjs/pdf.worker.min.js';
     var pdfjsHazir = null;
     function pdfjsYukle() {
         if (window.pdfjsLib) return Promise.resolve();
