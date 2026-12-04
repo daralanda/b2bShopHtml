@@ -71,5 +71,43 @@ namespace B2bShop.Infrastructure.Service.KatalogService
             shop.SaveChanges();
             return (kSay, mSay);
         }
+
+        /// <summary>
+        /// b2b'de sonradan silinen kategori ve markaları vitrinden de siler.
+        /// Kategori: B2bCategoryId'si artık b2b'de olmayan kayıt silinir (ürün bağlantılarıyla birlikte);
+        ///   altında vitrinde elle açılmış kategori varsa o alt kategori üst seviyeye alınır.
+        /// Marka: B2bBrandId'si b2b'de yoksa ve b2b'de aynı adlı başka marka da yoksa silinir;
+        ///   aynı adlı marka hâlâ varsa silinmez, o markanın Id'sine bağlanır.
+        /// Vitrinde elle açılmış (b2b Id'si boş) kayıtlara dokunulmaz.
+        /// </summary>
+        public static (int Kategori, int Marka) SilinenleriTemizle(B2bViewContext b2b, ShopDbContext shop)
+        {
+            // Güvenlik: b2b'den hiç kayıt gelmezse (bağlantı/görünüm sorunu olabilir) o tür için silme yapılmaz
+            var b2bKatIds = b2b.Categories.Select(x => x.CategoryId).ToHashSet();
+            var silinecekKat = b2bKatIds.Count == 0 ? new List<Category>() : shop.Categories.Where(x => x.B2bCategoryId != null).ToList()
+                .Where(x => !b2bKatIds.Contains(x.B2bCategoryId!.Value)).ToList();
+            if (silinecekKat.Count > 0)
+            {
+                var ids = silinecekKat.Select(x => x.Id).ToList();
+                shop.ProductCategories.RemoveRange(shop.ProductCategories.Where(x => ids.Contains(x.CategoryId)));
+                foreach (var alt in shop.Categories.Where(x => x.ParentId != null && ids.Contains(x.ParentId.Value)).ToList())
+                    if (!ids.Contains(alt.Id)) alt.ParentId = null;
+                shop.Categories.RemoveRange(silinecekKat);
+            }
+
+            var b2bMarkalar = b2b.Brands.Select(x => new { x.BrandId, x.Name }).ToList();
+            var b2bMarkaIds = b2bMarkalar.Select(x => x.BrandId).ToHashSet();
+            int mSil = 0;
+            foreach (var m in b2bMarkalar.Count == 0 ? new List<Brand>() : shop.Brands.Where(x => x.B2bBrandId != null).ToList())
+            {
+                if (b2bMarkaIds.Contains(m.B2bBrandId!.Value)) continue;
+                var ayniAd = b2bMarkalar.FirstOrDefault(x => (x.Name ?? "").Trim().ToUpper(Tr) == m.Name.Trim().ToUpper(Tr));
+                if (ayniAd != null) { m.B2bBrandId = ayniAd.BrandId; continue; }
+                shop.Brands.Remove(m);
+                mSil++;
+            }
+            shop.SaveChanges();
+            return (silinecekKat.Count, mSil);
+        }
     }
 }
