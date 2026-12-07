@@ -1,7 +1,7 @@
 using B2bShop.Dal.Context;
 using B2bShop.Dal.Entity;
 using B2bShop.Plugin;
-using Microsoft.EntityFrameworkCore;
+using LinqToDB;
 using System.Net;
 
 namespace B2bShop.Infrastructure.Service.BildirimService
@@ -25,16 +25,16 @@ namespace B2bShop.Infrastructure.Service.BildirimService
         public const string MesajlarSayfasi = "/yonetim/mesaj";
         public const string BasvurularSayfasi = "/yonetim/basvuru";
 
-        private MailSetting? Ayar() => db.MailSettings.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.MailSettingId).FirstOrDefault();
+        private MailSetting? Ayar() => db.MailSettings.Where(x => x.IsActive).OrderBy(x => x.MailSettingId).FirstOrDefault();
 
         private List<string> Alicilar(string sayfa, MailSetting ayar)
         {
-            var roller = (from rp in db.RolePermissions.AsNoTracking()
-                          join so in db.SecurityObjects.AsNoTracking() on rp.SecurityObjectId equals so.SecurityObjectId
-                          join r in db.Roles.AsNoTracking() on rp.RoleId equals r.RoleId
+            var roller = (from rp in db.RolePermissions
+                          join so in db.SecurityObjects on rp.SecurityObjectId equals so.SecurityObjectId
+                          join r in db.Roles on rp.RoleId equals r.RoleId
                           where so.SeoUrl == sayfa && rp.Selected && r.IsActive
                           select rp.RoleId).Distinct().ToList();
-            var adresler = db.Users.AsNoTracking()
+            var adresler = db.Users
                 .Where(u => u.IsActive && u.RoleId != null && roller.Contains(u.RoleId.Value))
                 .Select(u => u.Email).ToList();
             adresler.AddRange((ayar.NotifyEmails ?? "").Split([',', ';', ' ', '\n'], StringSplitOptions.RemoveEmptyEntries));

@@ -89,16 +89,16 @@
         '.dk-cubuk{width:220px;height:6px;border-radius:3px;background:#dee2e6;overflow:hidden}',
         '.dk-cubuk i{display:block;height:100%;width:0;background:#fbd754;transition:width .2s}',
         '.dk-ipucu{font-size:12px;color:#74788d;text-align:center;margin-top:.5rem}',
-        '.dk-ara{position:relative}',
-        '.dk-ara input{width:200px;height:38px;border:1px solid #ced4da;border-radius:.375rem;padding:0 .6rem 0 2rem}',
-        '.dk-ara>i{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:#74788d;font-size:16px}',
-        '.dk-sonuc{position:absolute;right:0;top:calc(100% + 4px);width:340px;max-width:90vw;max-height:360px;overflow:auto;background:#fff;border:1px solid #e3e6ec;border-radius:.5rem;box-shadow:0 .5rem 1.25rem rgba(18,38,63,.15);z-index:50;font-size:13px}',
-        '.dk-sonuc button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f1f2f5;background:#fff;padding:.5rem .75rem;cursor:pointer}',
+        '.dk-baslik{order:1}.dk-dugmeler{order:3}.dk-ara{position:relative;flex:1 1 240px;order:2;min-width:200px}',
+        '.dk-ara input{display:block;width:100%;height:42px;border:1px solid #ced4da;border-radius:.375rem;padding:0 .75rem 0 2.25rem;font-size:15px;line-height:1.4}',
+        '.dk-ara>i{position:absolute;left:.75rem;top:21px;transform:translateY(-50%);color:#74788d;font-size:18px}',
+        '.dk-sonuc{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:360px;overflow:auto;background:#fff;border:1px solid #e3e6ec;border-radius:.5rem;box-shadow:0 .5rem 1.25rem rgba(18,38,63,.15);z-index:50;font-size:14px;line-height:1.45}',
+        '.dk-sonuc button{display:block;width:100%;text-align:left;font:inherit;border:0;border-bottom:1px solid #f1f2f5;background:#fff;padding:.5rem .75rem;cursor:pointer}',
         '.dk-sonuc button:hover{background:#fff8dc}',
-        '.dk-sonuc b{display:block;font-size:12px;color:#74788d;margin-bottom:2px}',
+        '.dk-sonuc b{display:block;font-size:13px;color:#74788d;margin-bottom:2px}',
         '.dk-sonuc mark{background:#fbd754;padding:0}',
         '.dk-sonuc .dk-bilgi{padding:.6rem .75rem;color:#74788d}',
-        '@media (max-width:575.98px){.dk-sahne{padding:.5rem;min-height:400px}.dk-ara,.dk-ara input{width:100%}.dk-dugmeler{flex-wrap:wrap}}'
+        '@media (max-width:575.98px){.dk-sahne{padding:.5rem;min-height:400px}.dk-ara input{font-size:16px}.dk-dugmeler{flex-wrap:wrap}}'
     ].join('');
     function stilEkle() {
         if (document.getElementById('dk-stil')) return;
@@ -134,7 +134,6 @@
         arac.appendChild(el('h4', 'dk-baslik', kacis(s.baslik)));
         var d = el('div', 'dk-dugmeler');
         d.innerHTML =
-            (typeof s.pdf === 'string' ? '<div class="dk-ara"><i class="bx bx-search"></i><input type="search" placeholder="Katalogda ara..." aria-label="Katalogda ara" autocomplete="off"><div class="dk-sonuc" hidden></div></div>' : '') +
             '<button type="button" data-dk="onceki" title="Önceki sayfa" aria-label="Önceki sayfa"><i class="bx bx-chevron-left"></i></button>' +
             '<span class="dk-no">-</span>' +
             '<button type="button" data-dk="sonraki" title="Sonraki sayfa" aria-label="Sonraki sayfa"><i class="bx bx-chevron-right"></i></button>' +
@@ -142,6 +141,13 @@
             '<button type="button" data-dk="tam" title="Tam ekran" aria-label="Tam ekran"><i class="bx bx-fullscreen"></i></button>' +
             (s.indirilebilir && typeof s.pdf === 'string' ? '<a data-dk="indir" title="PDF indir" aria-label="PDF indir" href="' + kacis(s.pdf) + '" download><i class="bx bx-download"></i></a>' : '');
         arac.appendChild(d);
+        // Arama alanı araç çubuğunun altında tam genişlikte
+        var araEl = null;
+        if (typeof s.pdf === 'string') {
+            araEl = el('div', 'dk-ara');
+            araEl.innerHTML = '<i class="bx bx-search"></i><input type="search" placeholder="Katalogda ara..." aria-label="Katalogda ara" autocomplete="off"><div class="dk-sonuc" hidden></div>';
+            arac.appendChild(araEl);
+        }
         this.kap.appendChild(arac);
 
         this.sahne = el('div', 'dk-sahne');
@@ -161,9 +167,9 @@
             else if (is === 'sonraki') self.sonraki();
             else if (is === 'tam') self.tamEkran();
         });
-        var ara = d.querySelector('.dk-ara input');
+        var ara = araEl && araEl.querySelector('input');
         if (ara) {
-            var sonuc = d.querySelector('.dk-sonuc'), zaman;
+            var sonuc = araEl.querySelector('.dk-sonuc'), zaman;
             ara.addEventListener('input', function () { clearTimeout(zaman); zaman = setTimeout(function () { self._ara(ara.value, sonuc); }, 300); });
             ara.addEventListener('keydown', function (e) { if (e.key === 'Escape') { sonuc.hidden = true; ara.blur(); } e.stopPropagation(); });
             sonuc.addEventListener('click', function (e) {

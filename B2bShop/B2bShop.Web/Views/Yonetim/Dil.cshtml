@@ -1,0 +1,77 @@
+@{ ViewData["Title"] = "Dil Yönetimi"; }
+<div class="page-title-box d-sm-flex align-items-center justify-content-between">
+    <h4 class="mb-sm-0 font-size-18">Dil Yönetimi</h4>
+</div>
+<div class="card">
+    <div class="card-body">
+        <div class="row align-items-end mb-3">
+            <div class="col-md-4">
+                <label class="form-label" for="dilSecimi">Çevrilecek dil</label>
+                <select id="dilSecimi" class="form-select"></select>
+            </div>
+            <div class="col-md-8 small text-muted">
+                Kaynak dil Türkçe'dir. Sayfalardaki sabit yazılar, Türkçe metin anahtar alınarak çevrilir; çevirisi olmayan metin Türkçe görünür.
+                Metinde değişen kısımlar için <code>{0}</code>, <code>{1}</code> kullanın (örn. <code>{0} ürün</code> → <code>{0} products</code>).
+                Değişiklikler siteye en geç 1-5 dakikada yansır.
+            </div>
+        </div>
+        <ul class="nav nav-tabs mb-3" id="dilSekmeler" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#sekDiller">Diller</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#sekSozluk">Arayüz Sözlüğü</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#sekUrun" data-tur="urun">Ürünler</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#sekKategori" data-tur="kategori">Kategoriler</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#sekMarka" data-tur="marka">Markalar</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#sekSayfa" data-sayfa="1">Sayfa İçerikleri</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane active" id="sekDiller">
+                <table class="table table-bordered align-middle">
+                    <thead><tr><th style="width:110px">Kod</th><th>Dil adı</th><th style="width:90px">Aktif</th><th style="width:90px">Sıra</th><th style="width:150px"></th></tr></thead>
+                    <tbody id="dilGovde"></tbody>
+                </table>
+                <div class="row g-2 align-items-end">
+                    <div class="col-auto"><label class="form-label">Yeni dil kodu</label><input id="yeniKod" class="form-control" maxlength="10" placeholder="de"></div>
+                    <div class="col-auto"><label class="form-label">Dil adı</label><input id="yeniAd" class="form-control" maxlength="60" placeholder="Deutsch"></div>
+                    <div class="col-auto"><button type="button" class="btn btn-dark" style="color:#fbd754" id="dilEkle"><i class="bx bx-plus"></i> Dil Ekle</button></div>
+                </div>
+            </div>
+            <div class="tab-pane" id="sekSozluk">
+                <div class="row g-2 mb-2 align-items-center">
+                    <div class="col-md-5"><input id="sozlukAra" class="form-control" placeholder="Ara (Türkçe ya da çeviri)"></div>
+                    <div class="col-auto"><div class="form-check"><input class="form-check-input" type="checkbox" id="sadeceBos"><label class="form-check-label" for="sadeceBos">Yalnızca çevrilmemişler</label></div></div>
+                    <div class="col-auto text-muted small" id="sozlukSayi"></div>
+                </div>
+                <div class="table-responsive" style="max-height:60vh; overflow:auto">
+                    <table class="table table-bordered table-sm align-middle">
+                        <thead class="table-light"><tr><th style="width:42%">Türkçe (kaynak)</th><th>Çeviri</th><th style="width:50px"></th></tr></thead>
+                        <tbody id="sozlukGovde"></tbody>
+                    </table>
+                </div>
+                <div class="row g-2 align-items-end mt-2">
+                    <div class="col-md-5"><label class="form-label">Yeni Türkçe metin</label><input id="yeniKaynak" class="form-control" maxlength="400"></div>
+                    <div class="col-md-5"><label class="form-label">Çeviri</label><input id="yeniHedef" class="form-control" maxlength="400"></div>
+                    <div class="col-auto"><button type="button" class="btn btn-dark" style="color:#fbd754" id="sozlukEkle">Ekle</button></div>
+                </div>
+            </div>
+            <div class="tab-pane" id="sekUrun"></div>
+            <div class="tab-pane" id="sekKategori"></div>
+            <div class="tab-pane" id="sekMarka"></div>
+            <div class="tab-pane" id="sekSayfa">
+                <p class="small text-muted">Hakkımızda, sözleşmeler vb. sayfalar. Boş bırakılan alan (ya da hiç çevrilmemiş sayfa) sitede Türkçe görünür.</p>
+                <div class="row g-3">
+                    <div class="col-lg-4"><div class="list-group" id="sayfaListe"></div></div>
+                    <div class="col-lg-8" id="sayfaForm" style="display:none">
+                        <div class="mb-2"><label class="form-label">Başlık <span class="text-muted small" id="sayfaKaynakBaslik"></span></label><input id="sayfaBaslik" class="form-control" maxlength="300"></div>
+                        <div class="mb-2"><label class="form-label">İçerik <a href="#" class="small ms-2" id="sayfaKaynakGoster">Türkçe asıl metni göster</a></label><div id="sayfaKaynak" class="border rounded p-2 mb-2 small bg-light" style="display:none; max-height:220px; overflow:auto"></div><textarea id="sayfaIcerik" class="form-control" rows="12"></textarea></div>
+                        <div class="row g-2 mb-2"><div class="col-md-6"><label class="form-label">Meta başlık</label><input id="sayfaMetaBaslik" class="form-control" maxlength="300"></div><div class="col-md-6"><label class="form-label">Meta açıklama</label><input id="sayfaMetaAciklama" class="form-control" maxlength="500"></div></div>
+                        <button type="button" class="btn btn-dark" style="color:#fbd754" id="sayfaKaydet"><i class="bx bx-save"></i> Kaydet</button>
+                        <button type="button" class="btn btn-soft-danger" id="sayfaTemizle" title="Çeviriyi kaldır, Türkçe gösterilsin">Çeviriyi kaldır</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="/assets/js/dil-yonetimi.js" asp-append-version="true"></script>
+}

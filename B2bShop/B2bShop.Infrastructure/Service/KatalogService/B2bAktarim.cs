@@ -1,6 +1,7 @@
-using B2bShop.Dal.Context;
+﻿using B2bShop.Dal.Context;
 using B2bShop.Dal.Entity;
 using B2bShop.Plugin;
+using LinqToDB;
 using System.Globalization;
 
 namespace B2bShop.Infrastructure.Service.KatalogService
@@ -47,8 +48,7 @@ namespace B2bShop.Infrastructure.Service.KatalogService
                     Name = ad, ParentId = ust, B2bCategoryId = c.CategoryId, IsActive = c.IsActive,
                     Slug = BenzersizSlug(ad, slugKat, "kategori", c.CategoryId), UpdatedDate = DateTime.Now
                 };
-                shop.Categories.Add(k);
-                shop.SaveChanges();
+                shop.Ekle(k);
                 mevcutKat[c.CategoryId] = k;
                 kSay++;
             }
@@ -64,11 +64,10 @@ namespace B2bShop.Infrastructure.Service.KatalogService
                     Name = ilk.Name.Trim(), B2bBrandId = ilk.BrandId, LogoUrl = tamAdres(ilk.LogoUrl), SortOrder = ilk.SortOrder ?? 0,
                     Slug = BenzersizSlug(ilk.Name, slugMarka, "marka", ilk.BrandId), UpdatedDate = DateTime.Now
                 };
-                shop.Brands.Add(m);
+                shop.Ekle(m);
                 mevcutMarka.Add(m);
                 mSay++;
             }
-            shop.SaveChanges();
             return (kSay, mSay);
         }
 
@@ -89,10 +88,11 @@ namespace B2bShop.Infrastructure.Service.KatalogService
             if (silinecekKat.Count > 0)
             {
                 var ids = silinecekKat.Select(x => x.Id).ToList();
-                shop.ProductCategories.RemoveRange(shop.ProductCategories.Where(x => ids.Contains(x.CategoryId)));
-                foreach (var alt in shop.Categories.Where(x => x.ParentId != null && ids.Contains(x.ParentId.Value)).ToList())
-                    if (!ids.Contains(alt.Id)) alt.ParentId = null;
-                shop.Categories.RemoveRange(silinecekKat);
+                using var tx = shop.BeginTransaction();
+                shop.ProductCategories.Where(x => ids.Contains(x.CategoryId)).Delete();
+                shop.Categories.Where(x => x.ParentId != null && ids.Contains(x.ParentId.Value) && !ids.Contains(x.Id)).Set(x => x.ParentId, (int?)null).Update();
+                shop.Categories.Where(x => ids.Contains(x.Id)).Delete();
+                tx.Commit();
             }
 
             var b2bMarkalar = b2b.Brands.Select(x => new { x.BrandId, x.Name }).ToList();
@@ -102,11 +102,10 @@ namespace B2bShop.Infrastructure.Service.KatalogService
             {
                 if (b2bMarkaIds.Contains(m.B2bBrandId!.Value)) continue;
                 var ayniAd = b2bMarkalar.FirstOrDefault(x => (x.Name ?? "").Trim().ToUpper(Tr) == m.Name.Trim().ToUpper(Tr));
-                if (ayniAd != null) { m.B2bBrandId = ayniAd.BrandId; continue; }
-                shop.Brands.Remove(m);
+                if (ayniAd != null) { m.B2bBrandId = ayniAd.BrandId; shop.Update(m); continue; }
+                shop.Delete(m);
                 mSil++;
             }
-            shop.SaveChanges();
             return (silinecekKat.Count, mSil);
         }
     }

@@ -1,11 +1,14 @@
-using B2bShop.Dal.Context;
+﻿using B2bShop.Dal.Context;
+using B2bShop.Dal.Migrations;
 using B2bShop.Infrastructure.Service.FormService;
 using B2bShop.Infrastructure.Service.IcerikService;
 using B2bShop.Infrastructure.Service.KatalogService;
 using B2bShop.Web.Middleware;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.ResponseCompression;
-using Microsoft.EntityFrameworkCore;
+using LinqToDB;
+using LinqToDB.Extensions.DependencyInjection;
+using LinqToDB.DataProvider.SqlServer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,10 +19,13 @@ builder.Configuration.AddEnvironmentVariables();
 B2bShop.Plugin.HataKaydi.Klasor = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "Logs");
 
 // Vitrin veritabanı (okuma/yazma) ve b2b veritabanı (yalnızca vwShop* view'leri, salt okunur)
-builder.Services.AddDbContext<ShopDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("ShopConnection")));
-builder.Services.AddDbContext<B2bViewContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("B2bConnection")));
+builder.Services.AddLinqToDBContext<ShopDbContext>((sp, o) => o.UseSqlServer(builder.Configuration.GetConnectionString("ShopConnection")!, SqlServerVersion.v2017, SqlServerProvider.MicrosoftDataSqlClient).UseMappingSchema(ShopDbContext.Sema));
+builder.Services.AddLinqToDBContext<B2bViewContext>((sp, o) => o.UseSqlServer(builder.Configuration.GetConnectionString("B2bConnection")!, SqlServerVersion.v2017, SqlServerProvider.MicrosoftDataSqlClient).UseMappingSchema(B2bViewContext.Sema));
+
+builder.Services.AddShopMigration(builder.Configuration.GetConnectionString("ShopConnection")!);
 
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<B2bShop.Infrastructure.Service.OnbellekService.OnbellekAyari>();
 builder.Services.AddSingleton<B2bShop.Infrastructure.Service.ResimKontrolService.IResimKontrolService>(new B2bShop.Infrastructure.Service.ResimKontrolService.ResimKontrolService(
     Path.Combine(builder.Environment.ContentRootPath, "App_Data", "resim-durum.json")));
 builder.Services.AddSingleton<IKatalogService, KatalogService>();
@@ -69,6 +75,16 @@ builder.Services.AddRateLimiter(o =>
 });
 
 var app = builder.Build();
+
+// Vitrin veritabanı şeması: bekleyen FluentMigrator migration'ları açılışta uygulanır (B2bShop.Dal/Migrations)
+B2bShop.Dal.Migrations.VeritabaniKurulum.Uygula(app.Services, builder.Configuration.GetConnectionString("ShopConnection")!);
+
+// Önbellek süresi Site Ayarları'ndan okunur
+using (var kapsam = app.Services.CreateScope())
+{
+    try { var dk = kapsam.ServiceProvider.GetRequiredService<ShopDbContext>().SiteSettings.OrderBy(x => x.Id).Select(x => (int?)x.CacheMinutes).FirstOrDefault(); if (dk is int d) app.Services.GetRequiredService<B2bShop.Infrastructure.Service.OnbellekService.OnbellekAyari>().Dakika = d; }
+    catch (Exception ex) { B2bShop.Plugin.HataKaydi.Yaz(ex, "Önbellek süresi okunamadı"); }
+}
 
 if (!app.Environment.IsDevelopment())
 {

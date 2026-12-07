@@ -76,12 +76,32 @@ namespace B2bShop.Web.Controllers
             var p = Icerik.Sayfa(slug);
             if (p != null)
             {
+                p = SayfaCevir(p);
                 var sp = Seo(p.Title, p.Content, "/" + p.Slug, p.FooterGroup == 1 ? "kurumsal" : "");
                 SeoUygula(sp, new() { MetaTitle = p.MetaTitle, MetaDescription = p.MetaDescription, Canonical = p.Canonical, OgImageUrl = p.OgImageUrl, NoIndex = p.NoIndex });
                 sp.Yol.Add((p.Title, null));
                 return View("~/Views/Icerik/Sayfa.cshtml", p);
             }
             return Detay(slug);
+        }
+
+        /// <summary>Seçili dil (dil çerezi) için sayfa çevirisi varsa başlık/içerik/meta değiştirilir; boş alanlar Türkçe kalır. Önbellekteki asıl kayıt değişmez (kopya döner).</summary>
+        private B2bShop.Dal.Entity.ContentPage SayfaCevir(B2bShop.Dal.Entity.ContentPage p)
+        {
+            var dil = (Request.Cookies["dil"] ?? "tr").ToLowerInvariant();
+            if (dil == "tr" || dil.Length > 10) return p;
+            var t = HttpContext.RequestServices.GetRequiredService<B2bShop.Dal.Context.ShopDbContext>().PageTranslations
+                .FirstOrDefault(x => x.LanguageCode == dil && x.PageId == p.Id);
+            if (t == null) return p;
+            string? Dolu(string? s) => string.IsNullOrWhiteSpace(s) ? null : s;
+            return new B2bShop.Dal.Entity.ContentPage
+            {
+                Id = p.Id, Slug = p.Slug, FooterGroup = p.FooterGroup, SortOrder = p.SortOrder, IsActive = p.IsActive,
+                Canonical = p.Canonical, OgImageUrl = p.OgImageUrl, NoIndex = p.NoIndex, UpdatedDate = p.UpdatedDate,
+                Title = Dolu(t.Title) ?? p.Title, Content = Dolu(t.Content) ?? p.Content,
+                MetaTitle = Dolu(t.MetaTitle) ?? p.MetaTitle, MetaDescription = Dolu(t.MetaDescription) ?? p.MetaDescription,
+                H1 = Dolu(t.Title) != null ? null : p.H1
+            };
         }
 
         /// <summary>Eski ürün adresi (/urun/...) → yeni adres 301</summary>

@@ -1,4 +1,4 @@
-using B2bShop.Dal.Entity;
+﻿using B2bShop.Dal.Entity;
 using B2bShop.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -213,6 +213,7 @@ namespace B2bShop.Web.Controllers.Yonetim
             new("B2bUrl", "B2B portal adresi", Ipucu: "Bayi Girişi butonu: https://b2b.kareelaletleri.com"),
             new("DefaultMetaTitle", "Anasayfa meta başlık"), new("TitleSuffix", "Başlık eki", Ipucu: "Her sayfa başlığının sonuna: \" — Kare El Aletleri\""),
             new("DefaultMetaDescription", "Anasayfa meta açıklama", "uzun", Genislik: 12),
+            new("CacheMinutes", "Önbellek süresi (dakika)", "sayi", Zorunlu: true, Ipucu: "Ürün, kategori, marka, içerik, kur ve çeviriler bu süre kadar bellekte tutulur (1-1440). Değişiklikleri hemen görmek için Pano > Önbelleği Temizle."),
             new("GoogleAnalyticsId", "Google Analytics Id", Ipucu: "G-XXXXXXX"), new("GoogleVerification", "Google Search Console doğrulama kodu"),
             new("RobotsTxt", "robots.txt (boşsa otomatik)", "uzun", Genislik: 12),
             new("OrganizationJsonLd", "Ek JSON-LD (isteğe bağlı)", "uzun", Genislik: 12),

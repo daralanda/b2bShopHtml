@@ -1,4 +1,4 @@
-using B2bShop.Dal.Context;
+﻿using B2bShop.Dal.Context;
 using B2bShop.Dal.Entity;
 using B2bShop.Infrastructure.ResponseDto;
 using B2bShop.Plugin;
@@ -22,8 +22,7 @@ namespace B2bShop.Infrastructure.Service.FormService
             try
             {
                 m.Id = 0; m.IsRead = false; m.CreatedDate = DateTime.Now;
-                db.ContactMessages.Add(m);
-                db.SaveChanges();
+                db.Ekle(m);
                 bildirim.YeniMesaj(m, m.ProductId is int pid ? katalog.Urun(pid)?.Ad : null);   // yöneticilere mail (arka planda)
                 return new() { State = true, Message = "Mesajınız alındı. En kısa sürede size dönüş yapacağız." };
             }
@@ -41,8 +40,7 @@ namespace B2bShop.Infrastructure.Service.FormService
             try
             {
                 b.Id = 0; b.Status = 0; b.CreatedDate = DateTime.Now;
-                db.DealerApplications.Add(b);
-                db.SaveChanges();
+                db.Ekle(b);
                 bildirim.YeniBasvuru(b);
                 return new() { State = true, Message = "Başvurunuz alındı. Onaylandığında bilgilendirileceksiniz." };
             }

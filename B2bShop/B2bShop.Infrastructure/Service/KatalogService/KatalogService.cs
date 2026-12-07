@@ -1,8 +1,8 @@
-using B2bShop.Dal.Context;
+﻿using B2bShop.Dal.Context;
 using B2bShop.Dal.Entity;
 using B2bShop.Infrastructure.ResponseDto;
 using B2bShop.Plugin;
-using Microsoft.EntityFrameworkCore;
+using LinqToDB;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,7 +29,7 @@ namespace B2bShop.Infrastructure.Service.KatalogService
         IReadOnlyList<KategoriDto> GizliKategoriler();
         IReadOnlyList<MarkaDto> GizliMarkalar();
         IReadOnlyList<UrunDto> GizliUrunler();
-        /// <summary>USD ve EUR son alış/satış kurları (b2b, 30 dk önbellek)</summary>
+        /// <summary>USD ve EUR son alış/satış kurları (b2b, Site Ayarları'ndaki önbellek süresi kadar)</summary>
         IReadOnlyList<B2bShop.Dal.View.VwExchange> Kurlar();
         void Yenile();
     }
@@ -79,8 +79,7 @@ namespace B2bShop.Infrastructure.Service.KatalogService
                 {
                     if (cache.TryGetValue(Anahtar, out v) && v != null) return v;
                     v = Yukle();
-                    var dk = int.TryParse(config["Katalog:OnbellekDakika"], out var d) ? d : 10;
-                    cache.Set(Anahtar, v, TimeSpan.FromMinutes(dk));
+                                        cache.Set(Anahtar, v, sp.GetRequiredService<B2bShop.Infrastructure.Service.OnbellekService.OnbellekAyari>().Sure);
                     return v;
                 }
             }
@@ -90,7 +89,7 @@ namespace B2bShop.Infrastructure.Service.KatalogService
 
         public IReadOnlyList<B2bShop.Dal.View.VwExchange> Kurlar() => cache.GetOrCreate("kurlar", e =>
         {
-            e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30);
+            e.AbsoluteExpirationRelativeToNow = sp.GetRequiredService<B2bShop.Infrastructure.Service.OnbellekService.OnbellekAyari>().Sure;
             try
             {
                 using var kapsam = sp.CreateScope();
@@ -139,11 +138,11 @@ namespace B2bShop.Infrastructure.Service.KatalogService
                 // Kategori ve marka tabloları boşsa (ilk kurulum) b2b'den aktarılır
                 if (!shop.Categories.Any() && !shop.Brands.Any()) B2bAktarim.Aktar(b2b, shop, TamAdres);
 
-                var urunSeo = shop.ProductSeos.AsNoTracking().ToDictionary(x => x.ProductId);
-                var ekKategoriler = shop.ProductCategories.AsNoTracking().ToList().GroupBy(x => x.ProductId).ToDictionary(g => g.Key, g => g.ToList());
+                var urunSeo = shop.ProductSeos.ToDictionary(x => x.ProductId);
+                var ekKategoriler = shop.ProductCategories.ToList().GroupBy(x => x.ProductId).ToDictionary(g => g.Key, g => g.ToList());
 
                 // ---- Kategoriler (vitrin tablosu, 2 kırılım) ----
-                var katlar = shop.Categories.AsNoTracking().ToList();
+                var katlar = shop.Categories.ToList();
                 foreach (var c in katlar)
                 {
                     var k = new KategoriDto
@@ -173,7 +172,7 @@ namespace B2bShop.Infrastructure.Service.KatalogService
                 var b2bKat = katlar.Where(x => x.B2bCategoryId != null && v.KategoriId.ContainsKey(x.Id)).ToDictionary(x => x.B2bCategoryId!.Value, x => x.Id);
 
                 // ---- Markalar (vitrin tablosu) ----
-                foreach (var b in shop.Brands.AsNoTracking().ToList())
+                foreach (var b in shop.Brands.ToList())
                 {
                     var m = new MarkaDto
                     {

@@ -1,10 +1,10 @@
-using B2bShop.Dal.Context;
+﻿using B2bShop.Dal.Context;
 using B2bShop.Dal.Entity;
 using B2bShop.Infrastructure.ResponseDto;
 using B2bShop.Infrastructure.Service.IcerikService;
 using B2bShop.Infrastructure.Service.KatalogService;
 using B2bShop.Plugin;
-using Microsoft.EntityFrameworkCore;
+using LinqToDB;
 
 namespace B2bShop.Infrastructure.Service.YonetimService
 {
@@ -35,7 +35,7 @@ namespace B2bShop.Infrastructure.Service.YonetimService
     }
 
     public class YonetimService(ShopDbContext db, B2bViewContext b2b, IKatalogService katalog, IIcerikService icerik,
-                                Microsoft.Extensions.Configuration.IConfiguration config) : IYonetimService
+                                Microsoft.Extensions.Configuration.IConfiguration config, B2bShop.Infrastructure.Service.OnbellekService.OnbellekAyari onbellek) : IYonetimService
     {
         private void Yenile() { katalog.Yenile(); icerik.Yenile(); }
 
@@ -50,9 +50,9 @@ namespace B2bShop.Infrastructure.Service.YonetimService
         }
 
         // ---------- Genel ----------
-        public List<T> Liste<T>() where T : class => db.Set<T>().AsNoTracking().ToList();
+        public List<T> Liste<T>() where T : class => db.GetTable<T>().ToList();
 
-        public T? Getir<T>(int id) where T : class => db.Set<T>().Find(id);
+        public T? Getir<T>(int id) where T : class => db.Bul<T>(id);
 
         public ResultDto<T> Kaydet<T>(T kayit, int id) where T : class
         {
@@ -71,6 +71,7 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                     case Category hc: hc.Description = IcerikTemizleyici.Html(hc.Description); break;
                     case Brand hb: hb.Description = IcerikTemizleyici.Html(hb.Description); break;
                     case SiteSetting ss:
+                        if (ss.CacheMinutes is < 1 or > 1440) return new() { State = false, Message = "Önbellek süresi 1 ile 1440 dakika arasında olmalı." };
                         ss.MapEmbed = IcerikTemizleyici.Harita(ss.MapEmbed, out var h1);
                         if (h1 != null) return new() { State = false, Message = h1 };
                         ss.OrganizationJsonLd = IcerikTemizleyici.JsonLd(ss.OrganizationJsonLd, out var h2);
@@ -86,7 +87,7 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                     if (k.ParentId != null)
                     {
                         if (k.ParentId == k.Id) return new() { State = false, Message = "Kategori kendisinin üst kategorisi olamaz." };
-                        var ust = db.Categories.AsNoTracking().FirstOrDefault(x => x.Id == k.ParentId);
+                        var ust = db.Categories.FirstOrDefault(x => x.Id == k.ParentId);
                         if (ust == null || ust.ParentId != null) return new() { State = false, Message = "Üst kategori bir ana kategori olmalı (en fazla 2 kırılım)." };
                         if (id > 0 && db.Categories.Any(x => x.ParentId == id)) return new() { State = false, Message = "Alt kategorisi olan bir kategori, başka bir kategorinin altına taşınamaz." };
                     }
@@ -96,19 +97,18 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                 {
                     Category => katalog.KategoriYonetim(id)?.Url,
                     Brand => katalog.MarkaYonetim(id)?.Url,
-                    ContentPage => db.ContentPages.AsNoTracking().Where(x => x.Id == id).Select(x => "/" + x.Slug).FirstOrDefault(),
-                    Catalog => db.Catalogs.AsNoTracking().Where(x => x.Id == id).Select(x => "/katalog/" + x.Slug).FirstOrDefault(),
+                    ContentPage => db.ContentPages.Where(x => x.Id == id).Select(x => "/" + x.Slug).FirstOrDefault(),
+                    Catalog => db.Catalogs.Where(x => x.Id == id).Select(x => "/katalog/" + x.Slug).FirstOrDefault(),
                     _ => null
                 };
 
-                if (id == 0) db.Set<T>().Add(kayit); else db.Set<T>().Update(kayit);
-                db.SaveChanges();
+                if (id == 0) db.Ekle(kayit); else db.Update(kayit);
 
                 if (eskiUrl != null)
                 {
                     var yeniUrl = kayit switch
                     {
-                        Category c => c.ParentId is int p ? $"/kategori/{db.Categories.AsNoTracking().Where(x => x.Id == p).Select(x => x.Slug).First()}/{c.Slug}" : $"/kategori/{c.Slug}",
+                        Category c => c.ParentId is int p ? $"/kategori/{db.Categories.Where(x => x.Id == p).Select(x => x.Slug).First()}/{c.Slug}" : $"/kategori/{c.Slug}",
                         Brand b => "/marka/" + b.Slug,
                         ContentPage p => "/" + p.Slug,
                         Catalog c => "/katalog/" + c.Slug,
@@ -119,15 +119,14 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                     if (kayit is Category ana && ana.ParentId == null)
                         foreach (var alt in katalog.KategoriYonetim(id)?.AltKategoriler ?? new())
                             EskiAdresYonlendir(alt.Url, $"/kategori/{ana.Slug}/{alt.Seo.Slug}");
-                    db.SaveChanges();
                 }
+                if (kayit is SiteSetting ayar) onbellek.Dakika = ayar.CacheMinutes;
                 Yenile();
                 return new() { State = true, Message = "Kaydedildi.", Data = kayit };
             }
             catch (Exception ex)
             {
                 HataKaydi.Yaz(ex);
-                db.ChangeTracker.Clear();
                 return new() { State = false, Message = HataMesaji(ex) };
             }
         }
@@ -136,7 +135,7 @@ namespace B2bShop.Infrastructure.Service.YonetimService
         {
             try
             {
-                var k = db.Set<T>().Find(id);
+                var k = db.Bul<T>(id);
                 if (k == null) return new() { State = false, Message = "Kayıt bulunamadı." };
                 switch (k)
                 {
@@ -151,16 +150,18 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                     case Brand b when b.B2bBrandId != null:
                         return new() { State = false, Message = "b2b'den gelen marka silinemez; pasif yapabilirsiniz." };
                 }
-                if (k is Category) db.ProductCategories.RemoveRange(db.ProductCategories.Where(x => x.CategoryId == id));
-                db.Set<T>().Remove(k);
-                db.SaveChanges();
+                using (var tx = db.BeginTransaction())
+                {
+                    if (k is Category) db.ProductCategories.Where(x => x.CategoryId == id).Delete();
+                    db.Delete(k);
+                    tx.Commit();
+                }
                 Yenile();
                 return new() { State = true, Message = "Silindi." };
             }
             catch (Exception ex)
             {
                 HataKaydi.Yaz(ex);
-                db.ChangeTracker.Clear();
                 return new() { State = false, Message = HataMesaji(ex) };
             }
         }
@@ -196,7 +197,6 @@ namespace B2bShop.Infrastructure.Service.YonetimService
             catch (Exception ex)
             {
                 HataKaydi.Yaz(ex);
-                db.ChangeTracker.Clear();
                 return new() { State = false, Message = HataMesaji(ex) };
             }
         }
@@ -204,24 +204,24 @@ namespace B2bShop.Infrastructure.Service.YonetimService
         // ---------- Ürün SEO ve kategorileri ----------
         public ProductSeo UrunSeo(int urunId)
         {
-            var s = db.ProductSeos.AsNoTracking().FirstOrDefault(x => x.ProductId == urunId);
+            var s = db.ProductSeos.FirstOrDefault(x => x.ProductId == urunId);
             if (s != null) return s;
             var u = katalog.UrunYonetim(urunId);
             return new ProductSeo { ProductId = urunId, Slug = u?.Seo.Slug ?? "", IsVisible = true };
         }
 
         public List<ProductCategory> UrunKategorileri(int urunId) =>
-            db.ProductCategories.AsNoTracking().Where(x => x.ProductId == urunId).ToList();
+            db.ProductCategories.Where(x => x.ProductId == urunId).ToList();
 
         /// <summary>Slug değişirse eski adres 301 ile yenisine yönlendirilir (arama motoru değeri korunur)</summary>
         private void EskiAdresYonlendir(string? eskiUrl, string? yeniUrl)
         {
             if (string.IsNullOrEmpty(eskiUrl) || string.IsNullOrEmpty(yeniUrl) || eskiUrl == yeniUrl) return;
-            db.UrlRedirects.RemoveRange(db.UrlRedirects.Where(x => x.OldUrl == yeniUrl));       // döngü olmasın
+            db.UrlRedirects.Where(x => x.OldUrl == yeniUrl).Delete();       // döngü olmasın
             var y = db.UrlRedirects.FirstOrDefault(x => x.OldUrl == eskiUrl);
-            if (y == null) db.UrlRedirects.Add(new UrlRedirect { OldUrl = eskiUrl, NewUrl = yeniUrl, StatusCode = 301 });
-            else y.NewUrl = yeniUrl;
-            foreach (var z in db.UrlRedirects.Where(x => x.NewUrl == eskiUrl)) z.NewUrl = yeniUrl;   // zincirleri kısalt
+            if (y == null) db.Ekle(new UrlRedirect { OldUrl = eskiUrl, NewUrl = yeniUrl, StatusCode = 301 });
+            else db.UrlRedirects.Where(x => x.Id == y.Id).Set(x => x.NewUrl, yeniUrl).Update();
+            db.UrlRedirects.Where(x => x.NewUrl == eskiUrl).Set(x => x.NewUrl, yeniUrl).Update();   // zincirleri kısalt
         }
 
         public ResultDto<ProductSeo> UrunKaydet(ProductSeo s, List<int> kategoriIdler, int? birincilId)
@@ -236,24 +236,24 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                 if (SlugHatasi(s.Slug, urunId: s.ProductId) is string sh) return new() { State = false, Message = sh };
 
                 // Vitrin kategorileri: b2b'deki kategorisi her zaman dahildir; burada eklenenler ProductCategories'e yazılır
-                db.ProductCategories.RemoveRange(db.ProductCategories.Where(x => x.ProductId == s.ProductId));
+                using var tx = db.BeginTransaction();
+                db.ProductCategories.Where(x => x.ProductId == s.ProductId).Delete();
                 var sira = 0;
                 foreach (var kid in kategoriIdler.Distinct())
-                    db.ProductCategories.Add(new ProductCategory { ProductId = s.ProductId, CategoryId = kid, IsPrimary = kid == birincilId, SortOrder = sira++ });
+                    db.Ekle(new ProductCategory { ProductId = s.ProductId, CategoryId = kid, IsPrimary = kid == birincilId, SortOrder = sira++ });
                 if (birincilId is int b && !kategoriIdler.Contains(b))
-                    db.ProductCategories.Add(new ProductCategory { ProductId = s.ProductId, CategoryId = b, IsPrimary = true, SortOrder = sira });
+                    db.Ekle(new ProductCategory { ProductId = s.ProductId, CategoryId = b, IsPrimary = true, SortOrder = sira });
 
-                var mevcut = db.ProductSeos.AsNoTracking().FirstOrDefault(x => x.ProductId == s.ProductId);
-                if (mevcut == null) { s.Id = 0; db.ProductSeos.Add(s); } else { s.Id = mevcut.Id; db.ProductSeos.Update(s); }
+                var mevcut = db.ProductSeos.FirstOrDefault(x => x.ProductId == s.ProductId);
+                if (mevcut == null) { s.Id = 0; db.Ekle(s); } else { s.Id = mevcut.Id; db.Update(s); }
                 EskiAdresYonlendir(u?.Url, "/" + s.Slug);
-                db.SaveChanges();
+                tx.Commit();
                 Yenile();
                 return new() { State = true, Message = "Kaydedildi.", Data = s };
             }
             catch (Exception ex)
             {
                 HataKaydi.Yaz(ex);
-                db.ChangeTracker.Clear();
                 return new() { State = false, Message = HataMesaji(ex) };
             }
         }
@@ -267,7 +267,7 @@ namespace B2bShop.Infrastructure.Service.YonetimService
             if (u == null || !Parola.Dogrula(parola, u.PasswordHash)) return null;
             if (u.RoleId != null && !db.Roles.Any(r => r.RoleId == u.RoleId && r.IsActive)) return null;   // grubu pasif
             u.LastLoginDate = DateTime.Now;
-            db.SaveChanges();
+            db.Users.Where(x => x.Id == u.Id).Set(x => x.LastLoginDate, u.LastLoginDate).Update();
             return u;
         }
 
@@ -282,38 +282,37 @@ namespace B2bShop.Infrastructure.Service.YonetimService
                 if (Parola.Kontrol(yeniParola) is string h) return new() { State = false, Message = h };
                 u.PasswordHash = Parola.Ozetle(yeniParola!);
             }
-            else u.PasswordHash = db.Users.AsNoTracking().Where(x => x.Id == u.Id).Select(x => x.PasswordHash).FirstOrDefault() ?? "";
+            else u.PasswordHash = db.Users.Where(x => x.Id == u.Id).Select(x => x.PasswordHash).FirstOrDefault() ?? "";
             u.Email = u.Email.Trim();
             return Kaydet(u, u.Id);
         }
 
         // ---------- Roller ve yetkiler ----------
-        public List<SecurityObject> GuvenlikNesneleri() => db.SecurityObjects.AsNoTracking().OrderBy(x => x.MainSecurityObjectId).ThenBy(x => x.Queno).ToList();
+        public List<SecurityObject> GuvenlikNesneleri() => db.SecurityObjects.OrderBy(x => x.MainSecurityObjectId).ThenBy(x => x.Queno).ToList();
 
-        public List<RolePermission> RolYetkileri(int rolId) => db.RolePermissions.AsNoTracking().Where(x => x.RoleId == rolId).ToList();
+        public List<RolePermission> RolYetkileri(int rolId) => db.RolePermissions.Where(x => x.RoleId == rolId).ToList();
 
         public ResultDto<Role> RolKaydet(Role rol, List<RolePermission> yetkiler)
         {
             if (string.IsNullOrWhiteSpace(rol.RoleName)) return new() { State = false, Message = "Grup adı zorunludur." };
             try
             {
-                if (rol.RoleId == 0) db.Roles.Add(rol); else db.Roles.Update(rol);
-                db.SaveChanges();
-                db.RolePermissions.RemoveRange(db.RolePermissions.Where(x => x.RoleId == rol.RoleId));
+                using var tx = db.BeginTransaction();
+                if (rol.RoleId == 0) db.Ekle(rol); else db.Update(rol);
+                db.RolePermissions.Where(x => x.RoleId == rol.RoleId).Delete();
                 var gecerli = db.SecurityObjects.Where(x => x.SeoUrl != null).Select(x => x.SecurityObjectId).ToHashSet();
                 foreach (var y in yetkiler.Where(y => gecerli.Contains(y.SecurityObjectId) && (y.Selected || y.Inserted || y.Updated || y.Deleted)))
                 {
                     y.RolePermissionId = 0; y.RoleId = rol.RoleId;
                     if (y.Inserted || y.Updated || y.Deleted) y.Selected = true;   // işlem yetkisi görüntülemeyi gerektirir
-                    db.RolePermissions.Add(y);
+                    db.Ekle(y);
                 }
-                db.SaveChanges();
+                tx.Commit();
                 return new() { State = true, Message = "Kaydedildi.", Data = rol };
             }
             catch (Exception ex)
             {
                 HataKaydi.Yaz(ex);
-                db.ChangeTracker.Clear();
                 return new() { State = false, Message = HataMesaji(ex) };
             }
         }

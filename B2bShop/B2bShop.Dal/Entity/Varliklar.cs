@@ -1,4 +1,4 @@
-namespace B2bShop.Dal.Entity
+﻿namespace B2bShop.Dal.Entity
 {
     // Vitrin veritabanı (dbKareShop) tabloları. Ürün/kategori/marka Id'leri b2b'deki Id'lerdir.
 
@@ -183,6 +183,7 @@ namespace B2bShop.Dal.Entity
         public string? GoogleVerification { get; set; }
         public string? RobotsTxt { get; set; }
         public string? OrganizationJsonLd { get; set; }
+        public int CacheMinutes { get; set; } = 10;
     }
 
     public class ContactMessage

@@ -276,6 +276,10 @@ body[data-layout=horizontal] .page-content { padding-bottom: 1.5rem; }
     .ust-bant-kur .ayrac { color: #6c757d; margin: 0 .3rem; }
     .ust-bant-sosyal { display: flex; align-items: center; gap: .65rem; flex-shrink: 0; }
     .ust-bant-sosyal a { color: #d8dbe2; font-size: 18px; line-height: 1; }
+    .ust-bant-dil .btn { color: #d8dbe2; height: var(--ust-bant); padding: 0 .5rem; font-size: 13px; line-height: var(--ust-bant); border: 0; background: transparent; }
+    .ust-bant-dil .btn:hover { color: #fff; }
+    .ust-bant-dil .btn .bx { font-size: 16px !important; color: var(--shop-sari); vertical-align: -2px; }
+    .ust-bant-dil .dropdown-menu { margin-top: 0; font-size: 13px; z-index: 1100; }
         .ust-bant-sosyal a:hover { color: var(--shop-sari); }
 body[data-layout=horizontal] #page-topbar { top: var(--ust-bant); }
 body[data-layout=horizontal] .topnav { margin-top: calc(70px + var(--ust-bant)); }

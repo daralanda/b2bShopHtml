@@ -184,11 +184,11 @@ body[data-topbar=dark] .navbar-header .waves-effect .waves-ripple {
 }
 
 body[data-topbar=dark] .header-item {
-    color: #000000;
+    color: #ffffff;
 }
 
     body[data-topbar=dark] .header-item:hover {
-        color: #000000;
+        color: #fbd754;
     }
 
 body[data-topbar=dark] .header-profile-user {

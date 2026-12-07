@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,7 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+    <PackageReference Include="FluentMigrator.Runner.SqlServer" Version="7.*" />
+    <PackageReference Include="linq2db" Version="6.*" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.*" />
+    <PackageReference Include="FluentMigrator" Version="7.*" />
+  </ItemGroup>
+
+  <!-- Başlangıç migration'ı (M0001) bu vitrin betiklerini gömülü kaynak olarak çalıştırır -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\Database\01_vitrin_veritabani.sql;..\Database\03_rol_kategori_marka_sosyal.sql;..\Database\04_eski_site_yonlendirmeleri.sql;..\Database\05_mail_ayarlari.sql;..\Database\08_vitrin_ingilizce_sozluk.sql;..\Database\09_dil.sql" LogicalName="B2bShop.Dal.Sql.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

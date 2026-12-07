@@ -15,4 +15,8 @@
     <!-- appsettings.json makineye özel (parolalar): yayın paketine girmez, sunucudaki dosya ezilmez -->
     <Content Update="appsettings.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="linq2db.Extensions" Version="6.*" />
+  </ItemGroup>
 </Project>

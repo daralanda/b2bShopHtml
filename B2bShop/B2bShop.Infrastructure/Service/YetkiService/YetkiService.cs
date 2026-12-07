@@ -1,6 +1,6 @@
 using B2bShop.Dal.Context;
 using B2bShop.Dal.Entity;
-using Microsoft.EntityFrameworkCore;
+using LinqToDB;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace B2bShop.Infrastructure.Service.YetkiService
@@ -33,14 +33,14 @@ namespace B2bShop.Infrastructure.Service.YetkiService
         private List<SecurityObject> Ekranlar() => cache.GetOrCreate(On + "ekran", e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
-            return db.SecurityObjects.AsNoTracking().OrderBy(x => x.MainSecurityObjectId).ThenBy(x => x.Queno).ToList();
+            return db.SecurityObjects.OrderBy(x => x.MainSecurityObjectId).ThenBy(x => x.Queno).ToList();
         })!;
 
         private Dictionary<int, RolePermission> Izinler(int rolId) => cache.GetOrCreate(On + "rol:" + rolId, e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
-            var aktif = db.Roles.AsNoTracking().Any(r => r.RoleId == rolId && r.IsActive);
-            return aktif ? db.RolePermissions.AsNoTracking().Where(x => x.RoleId == rolId).ToDictionary(x => x.SecurityObjectId) : new();
+            var aktif = db.Roles.Any(r => r.RoleId == rolId && r.IsActive);
+            return aktif ? db.RolePermissions.Where(x => x.RoleId == rolId).ToDictionary(x => x.SecurityObjectId) : new();
         })!;
 
         public SecurityObject? Ekran(string yol)
@@ -71,14 +71,14 @@ namespace B2bShop.Infrastructure.Service.YetkiService
         public int? KullaniciRolu(int kullaniciId) => cache.GetOrCreate(On + "kullanici:" + kullaniciId, e =>
         {
             e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
-            return db.Users.AsNoTracking().Where(x => x.Id == kullaniciId && x.IsActive).Select(x => x.RoleId).FirstOrDefault();
+            return db.Users.Where(x => x.Id == kullaniciId && x.IsActive).Select(x => x.RoleId).FirstOrDefault();
         });
 
         public void Yenile()
         {
-            foreach (var id in db.Users.AsNoTracking().Select(x => x.Id).ToList()) cache.Remove(On + "kullanici:" + id);
+            foreach (var id in db.Users.Select(x => x.Id).ToList()) cache.Remove(On + "kullanici:" + id);
             cache.Remove(On + "ekran");
-            foreach (var id in db.Roles.AsNoTracking().Select(x => x.RoleId).ToList()) cache.Remove(On + "rol:" + id);
+            foreach (var id in db.Roles.Select(x => x.RoleId).ToList()) cache.Remove(On + "rol:" + id);
         }
     }
 }
