@@ -69,7 +69,7 @@
             '<div class="bilgi-kutu mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-between"><div><b>Fiyat ve stok bilgisi bayilerimize özeldir.</b></div>' +
             '<div class="d-flex gap-2"><a href="/iletisim?urun=' + u.id + '" class="btn btn-sm btn-outline-dark" rel="nofollow">Bilgi Al</a>' +
             '<a href="' + k(b2b) + '/login" target="_blank" rel="noopener nofollow" class="btn btn-sm btn-detay">Bayi Girişi</a></div></div>' +
-            '<h6>Ürün Açıklaması</h6><p class="text-muted mb-0">' + (u.aciklama ? k(u.aciklama) : 'Bu ürün için açıklama girilmemiş.') + '</p></div>';
+            '<h6>Ürün Açıklaması</h6><div class="text-muted urun-aciklama">' + (u.aciklamaHtml || 'Bu ürün için açıklama girilmemiş.') + '</div></div>';   // aciklamaHtml sunucuda temizlenir
     }
     function ac(id) {
         modalKur();

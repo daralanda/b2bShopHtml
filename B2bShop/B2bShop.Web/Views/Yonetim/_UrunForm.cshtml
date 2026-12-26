@@ -1,6 +1,8 @@
 @model CrudModel
+@inject IConfiguration Ayarlar
 @{
     var urun = (UrunDto)ViewData["Urun"]!;
+    var aciklama = B2bShop.Infrastructure.Service.YonetimService.IcerikTemizleyici.UrunAciklama(urun.Aciklama, Ayarlar["B2b:ResimAdresi"]);
     var kategoriler = (IReadOnlyList<KategoriDto>)ViewData["Kategoriler"]!;
     var secili = ViewData["Secili"] as List<ProductCategory> ?? new();
     var b2bKategori = urun.B2bKategoriId;
@@ -21,7 +23,7 @@
             <div class="small">
                 <div class="fw-semibold">@urun.Ad</div>
                 <div class="text-muted">Kod: @urun.Kod · Marka: @(urun.Marka?.Ad ?? "-") · @urun.Gorseller.Count görsel</div>
-                <div class="text-muted mt-1 y-uzun-metin">@(string.IsNullOrWhiteSpace(urun.Aciklama) ? "b2b'de açıklama yok." : urun.Aciklama)</div>
+                <div class="text-muted mt-1 y-uzun-metin urun-aciklama">@if (aciklama.Length == 0) { <text>b2b'de açıklama yok.</text> } else { @Html.Raw(aciklama) }</div>
                 <div class="text-muted mt-1"><i class="bx bx-info-circle"></i> Ad, kod, marka, açıklama ve görseller b2b'den gelir; b2b panelinden değiştirilir.</div>
             </div>
         </div>

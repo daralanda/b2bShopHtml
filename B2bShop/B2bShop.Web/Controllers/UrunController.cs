@@ -1,5 +1,6 @@
 using B2bShop.Infrastructure.ResponseDto;
 using B2bShop.Infrastructure.Service.KatalogService;
+using B2bShop.Infrastructure.Service.YonetimService;
 using B2bShop.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -173,7 +174,7 @@ namespace B2bShop.Web.Controllers
             return Json(new
             {
                 u.Id, u.Kod, u.Ad, u.Url, u.Yeni, u.Gorseller,
-                Aciklama = u.KisaAciklama ?? u.Aciklama,
+                AciklamaHtml = IcerikTemizleyici.UrunAciklama(string.IsNullOrWhiteSpace(u.KisaAciklama) ? u.Aciklama : u.KisaAciklama, Ayar["B2b:ResimAdresi"]),
                 Marka = u.Marka == null ? null : new { u.Marka.Ad, u.Marka.Url },
                 Kategoriler = u.KategoriIdler.Select(katalog.Kategori).Where(x => x != null).Select(x => new { x!.Ad, x.Url })
             });

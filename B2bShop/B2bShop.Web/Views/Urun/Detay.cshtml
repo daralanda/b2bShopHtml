@@ -1,5 +1,7 @@
 @model UrunDetayModel
+@inject IConfiguration Ayarlar
 @{
+    var aciklama = B2bShop.Infrastructure.Service.YonetimService.IcerikTemizleyici.UrunAciklama(Model.Urun.Aciklama, Ayarlar["B2b:ResimAdresi"]);
     var u = Model.Urun;
     var gorseller = u.Gorseller.Count > 0 ? u.Gorseller : new List<string> { "/assets/images/urun-yok.svg" };
     var b2b = (Model.B2bAdres ?? "").TrimEnd('/');
@@ -45,7 +47,7 @@
                 </div>
                 <h2 class="h5">Ürün Açıklaması</h2>
                 @if (!string.IsNullOrWhiteSpace(u.KisaAciklama)) { <p class="fw-semibold">@u.KisaAciklama</p> }
-                <div class="text-muted urun-aciklama">@(string.IsNullOrWhiteSpace(u.Aciklama) ? "Bu ürün için açıklama girilmemiş." : u.Aciklama)</div>
+                <div class="text-muted urun-aciklama">@if (aciklama.Length == 0) { <text>Bu ürün için açıklama girilmemiş.</text> } else { @Html.Raw(aciklama) }</div>
             </div>
         </div>
     </div>
