@@ -185,14 +185,17 @@ namespace B2bShop.Infrastructure.Service.YonetimService
             try
             {
                 var kok = (config["B2b:ResimAdresi"] ?? "").TrimEnd('/');
-                // Önce b2b'de silinmiş olanlar vitrinden kaldırılır, sonra yeniler aktarılır
+                // Önce b2b'de silinmiş olanlar vitrinden kaldırılır, sonra mevcutlar güncellenir, en son yeniler aktarılır
                 var (sk, sm) = B2bAktarim.SilinenleriTemizle(b2b, db);
-                var (k, m) = B2bAktarim.Aktar(b2b, db, y => string.IsNullOrWhiteSpace(y) ? null : y.StartsWith("http") ? y : kok + "/" + y.TrimStart('~', '/'));
+                string? TamAdres(string? y) => string.IsNullOrWhiteSpace(y) ? null : y.StartsWith("http") ? y : kok + "/" + y.TrimStart('~', '/');
+                var (gk, gm) = B2bAktarim.Guncelle(b2b, db, TamAdres);
+                var (k, m) = B2bAktarim.Aktar(b2b, db, TamAdres);
                 Yenile();
                 var parcalar = new List<string>();
                 if (k + m > 0) parcalar.Add($"{k} kategori, {m} marka aktarıldı");
+                if (gk + gm > 0) parcalar.Add($"{gk} kategori, {gm} marka güncellendi");
                 if (sk + sm > 0) parcalar.Add($"b2b'de silinmiş {sk} kategori, {sm} marka vitrinden kaldırıldı");
-                return new() { State = true, Message = parcalar.Count == 0 ? "b2b'de aktarılacak yeni ya da silinmiş kategori/marka yok." : string.Join("; ", parcalar) + "." };
+                return new() { State = true, Message = parcalar.Count == 0 ? "b2b'de yeni, değişen ya da silinmiş kategori/marka yok." : string.Join("; ", parcalar) + "." };
             }
             catch (Exception ex)
             {

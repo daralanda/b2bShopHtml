@@ -8,7 +8,7 @@ namespace B2bShop.Infrastructure.Service.KatalogService
 {
     /// <summary>
     /// b2b'deki kategori ve markaları vitrin tablolarına (Categories, Brands) aktarır.
-    /// Yalnızca henüz aktarılmamış olanları ekler; vitrinde düzenlenmiş kayıtların üzerine yazmaz.
+    /// Aktar yalnızca henüz aktarılmamış olanları ekler; aktarılmış kayıtları Guncelle yeniler.
     /// Aynı adlı b2b markaları tek marka olarak aktarılır.
     /// </summary>
     public static class B2bAktarim
@@ -66,6 +66,41 @@ namespace B2bShop.Infrastructure.Service.KatalogService
                 };
                 shop.Ekle(m);
                 mevcutMarka.Add(m);
+                mSay++;
+            }
+            return (kSay, mSay);
+        }
+
+        /// <summary>
+        /// Daha önce aktarılmış (b2b Id'si dolu) kayıtları b2b'deki güncel bilgiyle yeniler.
+        /// Marka: ad, logo, sıra. Kategori: ad (b2b kategorisinde görsel ve sıra alanı yoktur).
+        /// Slug, açıklama, SEO ve aktiflik korunur; b2b'de boş olan alan vitrindekini silmez.
+        /// </summary>
+        public static (int Kategori, int Marka) Guncelle(B2bViewContext b2b, ShopDbContext shop, Func<string?, string?> tamAdres)
+        {
+            int kSay = 0, mSay = 0;
+
+            var b2bKatlar = b2b.Categories.ToDictionary(x => x.CategoryId);
+            foreach (var k in shop.Categories.Where(x => x.B2bCategoryId != null).ToList())
+            {
+                if (!b2bKatlar.TryGetValue(k.B2bCategoryId!.Value, out var c) || string.IsNullOrWhiteSpace(c.Name)) continue;
+                // Yalnızca büyük/küçük harf farkı değişiklik sayılmaz (aktarımda ad başlık harfine çevriliyor)
+                if (k.Name.Trim().ToUpper(Tr) == c.Name.Trim().ToUpper(Tr)) continue;
+                shop.Categories.Where(x => x.Id == k.Id)
+                    .Set(x => x.Name, Slug.BaslikHarf(c.Name)).Set(x => x.UpdatedDate, DateTime.Now).Update();
+                kSay++;
+            }
+
+            var b2bMarkalar = b2b.Brands.ToDictionary(x => x.BrandId);
+            foreach (var m in shop.Brands.Where(x => x.B2bBrandId != null).ToList())
+            {
+                if (!b2bMarkalar.TryGetValue(m.B2bBrandId!.Value, out var b)) continue;
+                var ad = string.IsNullOrWhiteSpace(b.Name) ? m.Name : b.Name.Trim();
+                var logo = tamAdres(b.LogoUrl) ?? m.LogoUrl;
+                var sira = b.SortOrder ?? m.SortOrder;
+                if (ad == m.Name && logo == m.LogoUrl && sira == m.SortOrder) continue;
+                shop.Brands.Where(x => x.Id == m.Id)
+                    .Set(x => x.Name, ad).Set(x => x.LogoUrl, logo).Set(x => x.SortOrder, sira).Set(x => x.UpdatedDate, DateTime.Now).Update();
                 mSay++;
             }
             return (kSay, mSay);

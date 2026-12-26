@@ -56,7 +56,7 @@ Kurulum: `Database/01_vitrin_veritabani.sql`, `03_rol_kategori_marka_sosyal.sql`
 ## Yönetim paneli — `/yonetim`
 İlk açılışta kullanıcı yoksa giriş ekranı ilk yönetici hesabını oluşturur (parola PBKDF2, çerez oturumu, giriş denemesi sınırlı).
 - **Yetki (b2b ile aynı yapı):** `Roles` → `RolePermissions` (görüntüle/ekle/düzenle/sil) → `SecurityObjects` (ekran = adres). Menü ve düğmeler yetkiye göre; yetkisiz işlem 403. Hazır gruplar: Yönetici (tümü), Editör (katalog, içerik, gelenler; silme yok).
-- **Kategoriler / Markalar:** vitrin tablolarında (`Categories`, `Brands`). İlk açılışta b2b'den aktarılır, sonra "b2b'den aktar" ile yalnızca yeniler eklenir; panelden yeni kategori (2 kırılım) ve marka eklenebilir. b2b'den gelenler silinmez, pasif yapılır.
+- **Kategoriler / Markalar:** vitrin tablolarında (`Categories`, `Brands`). İlk açılışta b2b'den aktarılır, sonra "b2b'den kategori/marka aktar ve güncelle" ile yeniler eklenir, mevcut markaların adı/logosu/sırası ve kategorilerin adı b2b'den yenilenir (slug, açıklama, SEO ve aktiflik korunur); panelden yeni kategori (2 kırılım) ve marka eklenebilir. b2b'den gelenler silinmez, pasif yapılır.
 - **Sosyal medya:** `SocialLinks`, footer'da gösterilir.
 - **Ürünler (b2b'den):** slug, meta, H1, canonical, paylaşım görseli, noindex, vitrinde gizle; üründe çoklu kategori ve ana kategori, kısa açıklama, "yeni" işareti. Slug değişince eski adres otomatik 301.
 - **İçerik:** slider, banner, sayfalar, dijital kataloglar (görsel yükleme: `wwwroot/uploads`, git'e girmez).

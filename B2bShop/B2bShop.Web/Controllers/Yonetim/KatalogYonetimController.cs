@@ -15,7 +15,7 @@ namespace B2bShop.Web.Controllers.Yonetim
         protected override string Baslik => "Kategoriler";
         protected override string Rota => "/yonetim/kategori";
         protected override string[] ListeKolonlari => ["Name", "ParentId", "Slug", "B2bCategoryId", "SortOrder", "IsActive"];
-        protected override (string, string, string)[] EkIslemler => [("b2b'den yeni kategori/marka aktar", "/yonetim/kategori/aktar", "bx-import")];
+        protected override (string, string, string)[] EkIslemler => [("b2b'den kategori/marka aktar ve güncelle", "/yonetim/kategori/aktar", "bx-import")];
         protected override string? OnizleUrl(Category k) => katalog.KategoriYonetim(k.Id)?.Url;
         protected override void KaydetmedenOnce(Category k) { if (string.IsNullOrWhiteSpace(k.Slug)) k.Slug = k.Name; }
 
@@ -55,7 +55,7 @@ namespace B2bShop.Web.Controllers.Yonetim
         protected override string Baslik => "Markalar";
         protected override string Rota => "/yonetim/marka";
         protected override string[] ListeKolonlari => ["LogoUrl", "Name", "Slug", "B2bBrandId", "SortOrder", "IsActive"];
-        protected override (string, string, string)[] EkIslemler => [("b2b'den yeni kategori/marka aktar", "/yonetim/marka/aktar", "bx-import")];
+        protected override (string, string, string)[] EkIslemler => [("b2b'den kategori/marka aktar ve güncelle", "/yonetim/marka/aktar", "bx-import")];
         protected override IEnumerable<Brand> Sirala(IEnumerable<Brand> l) => l.OrderBy(x => x.SortOrder).ThenBy(x => x.Name);
         protected override string? OnizleUrl(Brand k) => katalog.MarkaYonetim(k.Id)?.Url;
         protected override void KaydetmedenOnce(Brand k) { if (string.IsNullOrWhiteSpace(k.Slug)) k.Slug = k.Name; }
